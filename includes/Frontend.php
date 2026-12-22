@@ -59,6 +59,8 @@ final class Frontend {
 			return;
 		}
 		echo '<script id="rm-a11y-config">window.rmA11yConfig = ' . wp_json_encode( self::config(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . ';</script>' . "\n";
+		$restore = (string) file_get_contents( RM_A11Y_DIR . 'assets/js/restore.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
+		echo '<script id="rm-a11y-restore">' . $restore . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static plugin file.
 		echo '<style id="rm-a11y-tokens">' . self::tokens_css() . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- values sanitized on save.
 	}
 

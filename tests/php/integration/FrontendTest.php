@@ -88,6 +88,13 @@ class FrontendTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( '--rm-a11y-primary:#1F4E79', $head );
 	}
 
+	public function test_early_restore_snippet_printed(): void {
+		$head = $this->head();
+		$this->assertStringContainsString( '<script id="rm-a11y-restore">', $head );
+		$this->assertLessThan( strpos( $head, 'rm-a11y-restore' ), strpos( $head, 'rm-a11y-config' ), 'after the config' );
+		$this->assertStringContainsString( "localStorage.getItem('rm_a11y')", $head );
+	}
+
 	public function test_tokens_use_elementor_globals_when_enabled(): void {
 		$this->assertStringNotContainsString( 'e-global-color', Frontend::tokens_css() );
 		$this->save( array( 'design' => array( 'use_elementor_globals' => true ) ) );
