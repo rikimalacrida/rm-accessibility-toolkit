@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<ruleset name="rm-accessibility-toolkit">
+  <config name="installed_paths" value="vendor/wp-coding-standards/wpcs,vendor/phpcsstandards/phpcsutils,vendor/phpcsstandards/phpcsextra"/>
+  <config name="minimum_wp_version" value="6.4"/>
+  <config name="testVersion" value="7.4-"/>
+  <file>.</file>
+  <exclude-pattern>/vendor/*</exclude-pattern>
+  <exclude-pattern>/node_modules/*</exclude-pattern>
+  <exclude-pattern>/tests/*</exclude-pattern>
+  <exclude-pattern>/build/*</exclude-pattern>
+  <exclude-pattern>/assets/*</exclude-pattern>
+  <exclude-pattern>/.superpowers/*</exclude-pattern>
+  <arg name="extensions" value="php"/>
+  <arg value="sp"/>
+  <rule ref="WordPress">
+    <exclude name="WordPress.Files.FileName"/>
+    <exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+  </rule>
+  <rule ref="WordPress.WP.I18n"><properties><property name="text_domain" type="array"><element value="rm-accessibility-toolkit"/></property></properties></rule>
+  <rule ref="WordPress.NamingConventions.PrefixAllGlobals"><properties><property name="prefixes" type="array"><element value="rm_a11y"/><element value="RM\A11yToolkit"/></property></properties></rule>
+</ruleset>
