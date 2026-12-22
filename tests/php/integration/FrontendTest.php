@@ -82,6 +82,7 @@ class FrontendTest extends \WP_UnitTestCase {
 		$this->assertSame( 'Text size', $cfg['texts']['labels']['text_size'] );
 		$this->assertSame( 'Hide images', $cfg['texts']['labels']['hide_images'] );
 		$this->assertSame( ' (opens in a new window)', $cfg['texts']['new_window'] );
+		$this->assertSame( 'Embedded content from %s', $cfg['texts']['iframe_title'] );
 		$this->assertStringEndsWith( 'rm-accessibility-toolkit/assets/fonts/', $cfg['fontsUrl'] );
 		$this->assertSame( 'main, #main, #content, [role="main"]', $cfg['fixes']['skip_target'] );
 		$this->assertStringContainsString( '<style id="rm-a11y-tokens">', $head );

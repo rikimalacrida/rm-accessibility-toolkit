@@ -41,6 +41,8 @@ final class Frontend {
 		/* translators: %s: tool name. */
 		$texts['off']       = __( '%s: off', 'rm-accessibility-toolkit' );
 		$texts['resetDone'] = __( 'Settings reset', 'rm-accessibility-toolkit' );
+		/* translators: %s: host name of the embedded page, e.g. www.youtube.com. */
+		$texts['iframe_title'] = __( 'Embedded content from %s', 'rm-accessibility-toolkit' );
 		return array(
 			'tools'    => array_values( array_intersect( Settings::TOOLS, (array) $s['tools'] ) ),
 			'remember' => (bool) $s['remember'],

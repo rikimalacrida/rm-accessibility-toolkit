@@ -14,7 +14,7 @@ function baseConfig(over) {
     fixes: { skip_link: true, skip_target: 'main, #main, #content, [role="main"]', lang: true, icon_labels: true, iframe_titles: true, form_labels: true, new_window: true, viewport_zoom: true, positive_tabindex: true, focus_outline: false },
     texts: {
       title: 'Accessibilità', reset: 'Ripristina', statement: 'Dichiarazione di accessibilità', launcher_label: 'Strumenti di accessibilità',
-      skip_link: 'Salta al contenuto', new_window: ' (si apre in una nuova finestra)', size: 'Dimensione del testo: %s', on: '%s attivato', off: '%s disattivato', resetDone: 'Impostazioni ripristinate',
+      skip_link: 'Salta al contenuto', new_window: ' (si apre in una nuova finestra)', iframe_title: 'Contenuto incorporato da %s', size: 'Dimensione del testo: %s', on: '%s attivato', off: '%s disattivato', resetDone: 'Impostazioni ripristinate',
       labels: { text_size: 'Dimensione del testo', contrast: 'Contrasto elevato', invert: 'Inverti i colori', readable_font: 'Font leggibile', dyslexia_font: 'Font per dislessia' }
     },
     fontsUrl: 'https://www.example.org/wp-content/plugins/rm-accessibility-toolkit/assets/fonts/'
@@ -23,7 +23,7 @@ function baseConfig(over) {
 
 /**
  * Load a page with config, the early-restore snippet, the panel markup and the scripts.
- * opts: config, storage (string|object stored under rm_a11y), storageThrows, body, hash, scripts (default ['a11y.js']).
+ * opts: config, storage, htmlLang (null omits it), bare (no opener elements), noPanel, head, (string|object stored under rm_a11y), storageThrows, body, hash, scripts (default ['a11y.js']).
  */
 function load(opts) {
   opts = opts || {};
@@ -33,13 +33,15 @@ function load(opts) {
   vc.on('error', (e) => errors.push(e));
   const config = baseConfig(opts.config);
   const scripts = (opts.scripts || ['a11y.js']).map((s) => '<script>' + read('assets/js/' + s) + '</script>').join('');
-  const html = '<!doctype html><html lang="it"><head>' +
+  const lang = opts.htmlLang === undefined ? ' lang="it"' : (opts.htmlLang === null ? '' : ' lang="' + opts.htmlLang + '"');
+  const openers = opts.bare ? '' : '<button id="opener">open</button><a id="link" href="#accessibilita">Accessibilità</a><span class="rm-open-a11y" id="custom" tabindex="0">apri</span>';
+  const html = '<!doctype html><html' + lang + '><head>' +
     '<script id="rm-a11y-config">window.rmA11yConfig=' + JSON.stringify(config) + ';</script>' +
     '<script id="rm-a11y-restore">' + read('assets/js/restore.js') + '</script>' +
     '<script>window.__classesAtDCL=null;document.addEventListener("DOMContentLoaded",function(){window.__classesAtDCL=document.documentElement.className;});</script>' +
     (opts.head || '') +
-    '</head><body><button id="opener">open</button><a id="link" href="#accessibilita">Accessibilità</a><span class="rm-open-a11y" id="custom" tabindex="0">apri</span>' +
-    (opts.body || '') + FIXTURE + scripts + '</body></html>';
+    '</head><body>' + openers +
+    (opts.body || '') + (opts.noPanel ? '' : FIXTURE) + scripts + '</body></html>';
   const dom = new JSDOM(html, {
     url: 'https://www.example.org/page/' + (opts.hash || ''),
     runScripts: 'dangerously',
