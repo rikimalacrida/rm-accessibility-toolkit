@@ -4,7 +4,7 @@ Tags: accessibilità, accessibility, elementor, wcag
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 
 Pannello di accessibilità per i visitatori e correzioni automatiche dei problemi più comuni, compatibile con Elementor.
@@ -28,6 +28,9 @@ Le impostazioni vengono eliminate solo se nella scheda Pannello è attiva l'opzi
 Le scelte salvate dai visitatori nel loro browser (`localStorage`) non si possono cancellare dal sito: restano sui loro dispositivi finché non svuotano i dati del browser. Non contengono dati personali.
 
 == Changelog ==
+
+= 0.1.1 =
+* Prova del sistema di aggiornamento da GitHub; nessuna modifica di funzionamento.
 
 = 0.1.0 =
 * Prima versione.
