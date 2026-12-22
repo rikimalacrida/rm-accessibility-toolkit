@@ -180,7 +180,7 @@ final class Frontend {
 			$html .= '<a class="rm-a11y-statement" href="' . esc_url( $s['statement_url'] ) . '">' . esc_html( $t['statement'] ) . '</a>';
 		}
 		$html .= '</footer><div class="rm-a11y-sr" aria-live="polite"></div></section>';
-		$html .= '<div class="rm-a11y-guide" hidden></div></div>';
+		$html .= '<div class="rm-a11y-guide" aria-hidden="true" hidden></div></div>';
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts above.
 	}
 }

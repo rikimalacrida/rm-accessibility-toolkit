@@ -1,0 +1,457 @@
+/* Accessibility Toolkit — panel and tool effects. Tokens: #rm-a11y { --rm-a11y-* } printed inline. */
+
+@font-face {
+	font-family: "RM Atkinson Hyperlegible";
+	src: url("../fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2");
+	font-weight: 400;
+	font-display: swap;
+}
+@font-face {
+	font-family: "RM Atkinson Hyperlegible";
+	src: url("../fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2");
+	font-weight: 700;
+	font-display: swap;
+}
+@font-face {
+	font-family: "RM OpenDyslexic";
+	src: url("../fonts/OpenDyslexic-Regular.woff2") format("woff2");
+	font-weight: 400;
+	font-display: swap;
+}
+@font-face {
+	font-family: "RM OpenDyslexic";
+	src: url("../fonts/OpenDyslexic-Bold.woff2") format("woff2");
+	font-weight: 700;
+	font-display: swap;
+}
+
+/* ---------- panel (fixed px, protected from the effects) ---------- */
+
+#rm-a11y {
+	--rm-a11y-primary: #1f4e79;
+	--rm-a11y-on-primary: #fff;
+	--rm-a11y-bg: #fff;
+	--rm-a11y-text: #1b2430;
+	--rm-a11y-radius: 8px;
+	--rm-a11y-z: 99991;
+	--rm-a11y-font: inherit;
+	--rm-a11y-launcher: 48px;
+	--rm-a11y-offset: 16px;
+	font-size: 16px !important;
+	line-height: 1.4 !important;
+	letter-spacing: normal !important;
+	word-spacing: normal !important;
+}
+
+#rm-a11y,
+#rm-a11y * {
+	box-sizing: border-box;
+	font-family: var(--rm-a11y-font), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+	cursor: auto;
+	text-decoration: none;
+}
+
+#rm-a11y button {
+	cursor: pointer !important;
+	margin: 0;
+	text-transform: none;
+	font-weight: 600;
+}
+
+#rm-a11y svg.rm-a11y-icon {
+	width: 24px !important;
+	height: 24px !important;
+	flex: none;
+	visibility: visible !important;
+}
+
+.rm-a11y-launcher {
+	position: fixed;
+	z-index: var(--rm-a11y-z);
+	width: var(--rm-a11y-launcher) !important;
+	height: var(--rm-a11y-launcher) !important;
+	min-height: 0 !important;
+	padding: 0 !important;
+	display: grid !important;
+	place-items: center;
+	border: 2px solid var(--rm-a11y-on-primary) !important;
+	border-radius: 50% !important;
+	background: var(--rm-a11y-primary) !important;
+	color: var(--rm-a11y-on-primary) !important;
+	box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28);
+	transition: transform 0.15s ease;
+}
+
+.rm-a11y-launcher:hover {
+	transform: scale(1.06);
+}
+
+.rm-a11y--bottom-left .rm-a11y-launcher { left: var(--rm-a11y-offset); bottom: var(--rm-a11y-offset); }
+.rm-a11y--bottom-right .rm-a11y-launcher { right: var(--rm-a11y-offset); bottom: var(--rm-a11y-offset); }
+.rm-a11y--middle-left .rm-a11y-launcher { left: var(--rm-a11y-offset); top: 50%; margin-top: calc(var(--rm-a11y-launcher) / -2); }
+.rm-a11y--middle-right .rm-a11y-launcher { right: var(--rm-a11y-offset); top: 50%; margin-top: calc(var(--rm-a11y-launcher) / -2); }
+
+/* Above the cookie banner while it is open (the cookie plugin sets rm-cc-open and --rm-cc-banner-h). */
+html.rm-cc-open .rm-a11y--bottom-left .rm-a11y-launcher,
+html.rm-cc-open .rm-a11y--bottom-right .rm-a11y-launcher {
+	bottom: calc(var(--rm-a11y-offset) + var(--rm-cc-banner-h, 0px));
+}
+
+.rm-a11y-panel {
+	position: fixed;
+	z-index: calc(var(--rm-a11y-z) + 1);
+	bottom: calc(var(--rm-a11y-offset) + var(--rm-a11y-launcher) + 12px);
+	width: 360px;
+	max-width: calc(100vw - 32px);
+	max-height: calc(100vh - var(--rm-a11y-offset) - var(--rm-a11y-launcher) - 28px);
+	display: flex;
+	flex-direction: column;
+	background: var(--rm-a11y-bg) !important;
+	color: var(--rm-a11y-text) !important;
+	border-radius: calc(var(--rm-a11y-radius) + 4px);
+	box-shadow: 0 18px 48px rgba(15, 23, 42, 0.3);
+	overflow: hidden;
+	outline: none;
+}
+
+/* Middle launchers: the panel is centred vertically. */
+.rm-a11y--middle-left .rm-a11y-panel,
+.rm-a11y--middle-right .rm-a11y-panel {
+	bottom: auto;
+	top: 50%;
+	transform: translateY(-50%);
+	max-height: calc(100vh - 32px);
+}
+
+html.rm-a11y-invert .rm-a11y--middle-left .rm-a11y-panel,
+html.rm-a11y-invert .rm-a11y--middle-right .rm-a11y-panel {
+	transform: translateY(-50%);
+}
+
+.rm-a11y--bottom-left .rm-a11y-panel { left: var(--rm-a11y-offset); }
+.rm-a11y--bottom-right .rm-a11y-panel { right: var(--rm-a11y-offset); }
+.rm-a11y--middle-left .rm-a11y-panel { left: calc(var(--rm-a11y-offset) + var(--rm-a11y-launcher) + 12px); }
+.rm-a11y--middle-right .rm-a11y-panel { right: calc(var(--rm-a11y-offset) + var(--rm-a11y-launcher) + 12px); }
+
+@media (max-width: 480px) {
+	.rm-a11y--middle-left .rm-a11y-panel,
+	.rm-a11y--middle-right .rm-a11y-panel { left: 16px; right: 16px; width: auto; }
+}
+
+.rm-a11y-panel[hidden],
+.rm-a11y-guide[hidden] {
+	display: none !important;
+}
+
+.rm-a11y-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 16px;
+	background: var(--rm-a11y-primary) !important;
+	color: var(--rm-a11y-on-primary) !important;
+}
+
+.rm-a11y-badge {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.16);
+}
+
+#rm-a11y .rm-a11y-title {
+	flex: 1;
+	margin: 0 !important;
+	padding: 0;
+	font-size: 18px !important;
+	font-weight: 700;
+	line-height: 1.3 !important;
+	color: inherit !important;
+}
+
+.rm-a11y-close {
+	display: grid !important;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: var(--rm-a11y-radius) !important;
+	background: transparent !important;
+	color: inherit !important;
+}
+
+.rm-a11y-close:hover {
+	background: rgba(255, 255, 255, 0.16) !important;
+}
+
+.rm-a11y-body {
+	flex: 1 1 auto;
+	min-height: 0;
+	padding: 16px;
+	overflow-y: auto;
+}
+
+.rm-a11y-size {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 12px;
+	margin-bottom: 12px;
+	border: 1px solid #d5dae1;
+	border-radius: var(--rm-a11y-radius);
+}
+
+.rm-a11y-size-label {
+	font-weight: 600;
+	font-size: 15px !important;
+}
+
+.rm-a11y-stepper {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.rm-a11y-step {
+	display: grid !important;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding: 0 !important;
+	border: 2px solid var(--rm-a11y-primary) !important;
+	border-radius: var(--rm-a11y-radius) !important;
+	background: var(--rm-a11y-bg) !important;
+	color: var(--rm-a11y-primary) !important;
+}
+
+.rm-a11y-step:disabled {
+	opacity: 0.4;
+	cursor: not-allowed !important;
+}
+
+.rm-a11y-size-value {
+	min-width: 52px;
+	text-align: center;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.rm-a11y-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.rm-a11y-tool {
+	display: flex !important;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 84px;
+	padding: 10px 6px !important;
+	border: 2px solid #d5dae1 !important;
+	border-radius: var(--rm-a11y-radius) !important;
+	background: var(--rm-a11y-bg) !important;
+	color: var(--rm-a11y-text) !important;
+	min-width: 0;
+	font-size: 13px !important;
+	line-height: 1.25 !important;
+	text-align: center;
+	white-space: normal !important;
+	overflow-wrap: anywhere;
+	hyphens: auto;
+}
+
+.rm-a11y-tool:hover {
+	border-color: var(--rm-a11y-primary) !important;
+}
+
+.rm-a11y-tool[aria-pressed="true"] {
+	border-color: var(--rm-a11y-primary) !important;
+	background: var(--rm-a11y-primary) !important;
+	color: var(--rm-a11y-on-primary) !important;
+}
+
+.rm-a11y-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 16px;
+	border-top: 1px solid #d5dae1;
+}
+
+.rm-a11y-reset {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 8px 14px !important;
+	border: 2px solid var(--rm-a11y-primary) !important;
+	border-radius: var(--rm-a11y-radius) !important;
+	background: var(--rm-a11y-bg) !important;
+	color: var(--rm-a11y-primary) !important;
+	font-size: 15px !important;
+}
+
+#rm-a11y .rm-a11y-statement {
+	color: var(--rm-a11y-primary) !important;
+	text-decoration: underline !important;
+	font-size: 14px !important;
+}
+
+#rm-a11y button:focus-visible,
+#rm-a11y a:focus-visible,
+.rm-a11y-panel:focus-visible {
+	outline: 3px solid var(--rm-a11y-primary) !important;
+	outline-offset: 2px !important;
+	box-shadow: 0 0 0 5px var(--rm-a11y-bg) !important;
+}
+
+.rm-a11y-head button:focus-visible {
+	outline-color: var(--rm-a11y-on-primary) !important;
+	box-shadow: none !important;
+}
+
+.rm-a11y-sr {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* ---------- text ---------- */
+
+html.rm-a11y-spacing body *:not(#rm-a11y):not(#rm-a11y *) {
+	letter-spacing: 0.12em !important;
+	word-spacing: 0.16em !important;
+}
+
+html.rm-a11y-line_height body *:not(#rm-a11y):not(#rm-a11y *) {
+	line-height: 1.8 !important;
+}
+
+html.rm-a11y-readable_font body *:not(#rm-a11y):not(#rm-a11y *):not(i:empty):not([class*="icon"]):not([class*="fa-"]):not(.fa):not([class*="ph-"]):not([class*="dashicons"]):not([class*="material-symbols"]) {
+	font-family: "RM Atkinson Hyperlegible", Verdana, sans-serif !important;
+}
+
+html.rm-a11y-dyslexia_font body *:not(#rm-a11y):not(#rm-a11y *):not(i:empty):not([class*="icon"]):not([class*="fa-"]):not(.fa):not([class*="ph-"]):not([class*="dashicons"]):not([class*="material-symbols"]) {
+	font-family: "RM OpenDyslexic", "Comic Sans MS", sans-serif !important;
+}
+
+/* ---------- colours ---------- */
+
+html.rm-a11y-filtered {
+	filter: var(--rm-a11y-filter);
+}
+
+/* Counter-filter on the fixed parts themselves: a filter on their wrapper would become their containing block. */
+html.rm-a11y-invert .rm-a11y-launcher,
+html.rm-a11y-invert .rm-a11y-panel,
+html.rm-a11y-invert img,
+html.rm-a11y-invert video,
+html.rm-a11y-invert picture {
+	filter: invert(1) hue-rotate(180deg);
+}
+
+html.rm-a11y-invert picture img,
+html.rm-a11y-invert #rm-a11y img {
+	filter: none;
+}
+
+html.rm-a11y-contrast body,
+html.rm-a11y-contrast body *:not(#rm-a11y):not(#rm-a11y *):not(img):not(video):not(picture):not(svg):not(svg *) {
+	background-color: #000 !important;
+	color: #fff !important;
+	border-color: #fff !important;
+	text-shadow: none !important;
+	box-shadow: none !important;
+}
+
+html.rm-a11y-contrast body a:not(#rm-a11y *),
+html.rm-a11y-contrast body a:not(#rm-a11y *) * {
+	color: #ffe14d !important;
+}
+
+html.rm-a11y-contrast body svg:not(#rm-a11y *) {
+	color: #fff;
+}
+
+/* ---------- navigation ---------- */
+
+html.rm-a11y-underline_links body a:not(#rm-a11y *) {
+	text-decoration: underline !important;
+	text-underline-offset: 0.15em;
+}
+
+html.rm-a11y-big_cursor,
+html.rm-a11y-big_cursor body * {
+	cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M6 4l30 16-13 3-6 13z' fill='%23000' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, auto !important;
+}
+
+.rm-a11y-guide {
+	position: fixed;
+	z-index: calc(var(--rm-a11y-z) - 1);
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 40px;
+	pointer-events: none;
+	background: rgba(255, 225, 77, 0.22);
+	border-top: 3px solid #1b2430;
+	border-bottom: 3px solid #1b2430;
+	box-shadow: 0 0 0 100vmax rgba(15, 23, 42, 0.35);
+	will-change: transform;
+}
+
+@media (pointer: coarse) {
+	.rm-a11y-guide {
+		display: none !important;
+	}
+}
+
+/* ---------- distractions ---------- */
+
+html.rm-a11y-stop_animations *,
+html.rm-a11y-stop_animations *::before,
+html.rm-a11y-stop_animations *::after {
+	animation-duration: 0.001ms !important;
+	animation-delay: 0s !important;
+	animation-iteration-count: 1 !important;
+	transition-duration: 0.001ms !important;
+	transition-delay: 0s !important;
+	scroll-behavior: auto !important;
+}
+
+html.rm-a11y-stop_animations {
+	scroll-behavior: auto !important;
+}
+
+html.rm-a11y-hide_images body img:not(#rm-a11y *),
+html.rm-a11y-hide_images body picture:not(#rm-a11y *),
+html.rm-a11y-hide_images body video:not(#rm-a11y *),
+html.rm-a11y-hide_images body svg[role="img"]:not(#rm-a11y *) {
+	visibility: hidden !important;
+}
+
+html.rm-a11y-hide_images body *:not(#rm-a11y):not(#rm-a11y *) {
+	background-image: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#rm-a11y,
+	#rm-a11y * {
+		transition: none !important;
+		animation: none !important;
+	}
+}

@@ -9,6 +9,7 @@
   "devDependencies": {
     "axe-core": "^4.10.0",
     "esbuild": "^0.24.0",
-    "jsdom": "^25.0.0"
+    "jsdom": "^25.0.0",
+    "pngjs": "^7.0.0"
   }
 }
