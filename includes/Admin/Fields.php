@@ -39,7 +39,7 @@ final class Fields {
 	 * @param string $path Dotted path.
 	 */
 	public static function id( string $path ): string {
-		return 'rm-cc-' . str_replace( array( '.', '_' ), '-', $path );
+		return 'rm-a11y-' . str_replace( array( '.', '_' ), '-', $path );
 	}
 
 	/**
@@ -99,7 +99,7 @@ final class Fields {
 	 * @param string $path Dotted path.
 	 */
 	public static function color( string $path ): void {
-		printf( '<input type="text" class="rm-cc-color" id="%s" name="%s" value="%s" data-default-color="%s"%s>', esc_attr( self::id( $path ) ), esc_attr( self::name( $path ) ), esc_attr( (string) self::value( $path ) ), esc_attr( (string) self::default( $path ) ), self::dis() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- constant attribute.
+		printf( '<input type="text" class="rm-a11y-color" id="%s" name="%s" value="%s" data-default-color="%s"%s>', esc_attr( self::id( $path ) ), esc_attr( self::name( $path ) ), esc_attr( (string) self::value( $path ) ), esc_attr( (string) self::default( $path ) ), self::dis() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- constant attribute.
 	}
 
 	/**

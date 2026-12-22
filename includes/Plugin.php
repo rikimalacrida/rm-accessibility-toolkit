@@ -37,7 +37,12 @@ final class Plugin {
 	public function boot(): void {
 		add_action( 'init', array( $this, 'load_textdomain' ), 1 );
 		Frontend::boot();
+		Shortcodes::boot();
+		Elementor\Integration::boot();
 		Updater::boot();
+		if ( is_admin() ) {
+			Admin\Admin::boot();
+		}
 		do_action( 'rm_a11y_booted' );
 	}
 
