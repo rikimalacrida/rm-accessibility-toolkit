@@ -11,7 +11,7 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       rm-accessibility-toolkit
  * Domain Path:       /languages
- * Update URI:        https://github.com/GITHUB_OWNER/rm-accessibility-toolkit
+ * Update URI:        https://github.com/rikimalacrida/rm-accessibility-toolkit
  *
  * @package RM\A11yToolkit
  */
@@ -22,7 +22,7 @@ define( 'RM_A11Y_VERSION', '0.1.0' );
 define( 'RM_A11Y_FILE', __FILE__ );
 define( 'RM_A11Y_DIR', __DIR__ . '/' );
 define( 'RM_A11Y_URL', function_exists( 'plugin_dir_url' ) ? plugin_dir_url( __FILE__ ) : '' );
-define( 'RM_A11Y_REPO_URL', 'https://github.com/GITHUB_OWNER/rm-accessibility-toolkit/' );
+define( 'RM_A11Y_REPO_URL', 'https://github.com/rikimalacrida/rm-accessibility-toolkit/' );
 
 spl_autoload_register(
 	static function ( $class_name ) {
