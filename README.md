@@ -17,8 +17,8 @@ Scarica `rm-accessibility-toolkit.zip` dall'ultima [release](https://github.com/
 ## Nuova versione
 
 1. Aggiorna `Version:` e `RM_A11Y_VERSION` in `rm-accessibility-toolkit.php` e lo `Stable tag` in `readme.txt`.
-2. Crea e pubblica il tag, per esempio `git tag v0.1.1 && git push origin v0.1.1`.
-3. GitHub Actions costruisce lo zip e lo allega alla release; i siti lo vedono tra gli aggiornamenti.
+2. Pubblica su `main`.
+3. GitHub Actions vede la versione nuova, esegue i test, costruisce lo zip e crea la release `v0.1.1` con lo zip allegato; i siti la vedono tra gli aggiornamenti.
 
 ## Sviluppo
 
