@@ -77,7 +77,7 @@ final class Frontend {
 		$texts['iframe_title'] = __( 'Embedded content from %s', 'rm-accessibility-toolkit' );
 		return array(
 			'tools'    => array_values( array_intersect( Settings::TOOLS, (array) $s['tools'] ) ),
-			'remember' => (bool) $s['remember'],
+			'remember' => (bool) $s['remember'] && empty( $_GET['rm_a11y_audit'] ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only: the statement check ignores the choices stored in the browser.
 			'lang'     => get_bloginfo( 'language' ),
 			'fixes'    => $s['fixes'],
 			'texts'    => $texts,

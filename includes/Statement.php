@@ -18,6 +18,10 @@ final class Statement {
 
 	const DATA_OPTION    = 'rm_a11y_statement';
 	const AUDIT_OPTION   = 'rm_a11y_audit';
+	const PAGE_OPTION    = 'rm_a11y_statement_page';
+	const MARKER_META    = '_rm_a11y_statement';
+	const HASH_META      = '_rm_a11y_statement_hash';
+	const SKIP_REASONS   = array( 'blocked', 'timeout', 'error' );
 	const MAX_PAGES      = 30;
 	const MAX_VIOLATIONS = 100;
 	const IMPACTS        = array( 'critical', 'serious', 'moderate', 'minor' );
@@ -184,10 +188,14 @@ final class Statement {
 			$rules[ $i ]['pages'] = array_values( array_unique( $rule['pages'] ) );
 		}
 		$skipped = array();
-		foreach ( array_slice( (array) ( $input['skipped'] ?? array() ), 0, self::MAX_PAGES ) as $url ) {
-			$url = self::site_url( $url, $home );
+		foreach ( array_slice( (array) ( $input['skipped'] ?? array() ), 0, self::MAX_PAGES ) as $item ) {
+			$url    = self::site_url( is_array( $item ) ? ( $item['url'] ?? '' ) : $item, $home );
+			$reason = is_array( $item ) && isset( $item['reason'] ) && in_array( $item['reason'], self::SKIP_REASONS, true ) ? $item['reason'] : 'error';
 			if ( '' !== $url ) {
-				$skipped[] = $url;
+				$skipped[] = array(
+					'url'    => $url,
+					'reason' => $reason,
+				);
 			}
 		}
 		$audit = array(
@@ -270,20 +278,76 @@ final class Statement {
 		if ( '' !== $url ) {
 			return $url;
 		}
-		$id = (int) Settings::get( 'statement_page_id', 0 );
+		$id = self::page_id();
 		return $id > 0 && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
 	}
 
 	/**
-	 * Create the statement page as a draft, or update the page created earlier.
-	 *
-	 * @return int Page id (0 on failure).
+	 * The page this plugin created on this site (kept out of the settings export), or 0.
 	 */
-	public static function generate(): int {
+	public static function page_id(): int {
+		$id = (int) get_option( self::PAGE_OPTION, 0 );
+		if ( $id <= 0 || 'page' !== get_post_type( $id ) || 'trash' === get_post_status( $id ) || '1' !== get_post_meta( $id, self::MARKER_META, true ) ) {
+			return 0;
+		}
+		return $id;
+	}
+
+	/**
+	 * Whether the page was changed after the plugin last wrote it.
+	 *
+	 * @param int $id Page id.
+	 */
+	public static function page_edited( int $id ): bool {
+		return md5( (string) get_post_field( 'post_content', $id, 'raw' ) ) !== get_post_meta( $id, self::HASH_META, true );
+	}
+
+	/**
+	 * Whether the page is built with Elementor (its content is not post_content).
+	 *
+	 * @param int $id Page id.
+	 */
+	public static function page_uses_elementor( int $id ): bool {
+		return 'builder' === get_post_meta( $id, '_elementor_edit_mode', true );
+	}
+
+	/**
+	 * Whether "fully compliant" may be declared: nothing known to be inaccessible and every manual check done.
+	 *
+	 * @param array $d Statement data.
+	 */
+	public static function full_allowed( array $d ): bool {
+		$audit = self::audit();
+		return ! array_diff( self::CHECKS, $d['checks'] )
+			&& '' === trim( $d['non_compliant'] )
+			&& ! ( $audit && ! empty( $audit['violations'] ) );
+	}
+
+	/**
+	 * Create the statement page as a draft, or update the page created earlier.
+	 * A published page, or one changed by hand, is replaced only when $replace is true;
+	 * a page built with Elementor never is.
+	 *
+	 * @param bool $replace Replace a published or edited page.
+	 * @return int|\WP_Error Page id.
+	 */
+	public static function generate( bool $replace = false ) {
+		$id = self::page_id();
+		if ( $id > 0 ) {
+			if ( self::page_uses_elementor( $id ) ) {
+				return new \WP_Error( 'rm_a11y_elementor', 'Page built with Elementor.' );
+			}
+			if ( ! $replace && 'publish' === get_post_status( $id ) ) {
+				return new \WP_Error( 'rm_a11y_published', 'Page already published.' );
+			}
+			if ( ! $replace && self::page_edited( $id ) ) {
+				return new \WP_Error( 'rm_a11y_edited', 'Page changed by hand.' );
+			}
+		}
 		// The page is for visitors: write it in the site language, whatever the administrator uses.
 		$switched = switch_to_locale( get_locale() );
 		try {
-			return self::save_page();
+			return self::save_page( $id );
 		} finally {
 			if ( $switched ) {
 				restore_previous_locale();
@@ -293,33 +357,43 @@ final class Statement {
 
 	/**
 	 * Create or update the page (current locale).
+	 *
+	 * @param int $id Existing page, or 0.
+	 * @return int|\WP_Error
 	 */
-	private static function save_page(): int {
+	private static function save_page( int $id ) {
 		$content = self::content( self::data() );
-		$id      = (int) Settings::get( 'statement_page_id', 0 );
-		if ( $id > 0 && get_post( $id ) && 'trash' !== get_post_status( $id ) && 'page' === get_post_type( $id ) ) {
-			wp_update_post(
-				array(
-					'ID'           => $id,
-					'post_content' => $content,
-				)
+		if ( $id > 0 ) {
+			$result = wp_update_post(
+				wp_slash(
+					array(
+						'ID'           => $id,
+						'post_content' => $content,
+					)
+				),
+				true
 			);
-			return $id;
+		} else {
+			$result = wp_insert_post(
+				wp_slash(
+					array(
+						'post_type'    => 'page',
+						'post_status'  => 'draft',
+						'post_title'   => __( 'Accessibility statement', 'rm-accessibility-toolkit' ),
+						'post_content' => $content,
+					)
+				),
+				true
+			);
 		}
-		$id = wp_insert_post(
-			array(
-				'post_type'    => 'page',
-				'post_status'  => 'draft',
-				'post_title'   => __( 'Accessibility statement', 'rm-accessibility-toolkit' ),
-				'post_content' => $content,
-			),
-			true
-		);
-		if ( is_wp_error( $id ) ) {
-			return 0;
+		if ( is_wp_error( $result ) ) {
+			return $result;
 		}
-		update_option( Settings::OPTION, Settings::merge( Settings::all(), array( 'statement_page_id' => (int) $id ) ) );
-		return (int) $id;
+		$id = (int) $result;
+		update_post_meta( $id, self::MARKER_META, '1' );
+		update_post_meta( $id, self::HASH_META, md5( (string) get_post_field( 'post_content', $id, 'raw' ) ) );
+		update_option( self::PAGE_OPTION, $id, false );
+		return $id;
 	}
 
 	/**
@@ -340,6 +414,9 @@ final class Statement {
 				home_url( '/' )
 			)
 		);
+		if ( 'full' === $d['status'] && ! self::full_allowed( $d ) ) {
+			$d['status'] = 'partial';
+		}
 		$out  .= self::h( __( 'Compliance status', 'rm-accessibility-toolkit' ), 2 );
 		$state = array(
 			'full'    => __( 'This website is fully compliant with the requirements of UNI EN 301549 (WCAG 2.1 level AA).', 'rm-accessibility-toolkit' ),
@@ -370,14 +447,24 @@ final class Statement {
 		$out .= self::p( sprintf( __( 'This statement was prepared on %s.', 'rm-accessibility-toolkit' ), $date ) );
 		if ( 'third' === $d['method'] && '' !== $d['third_party'] ) {
 			/* translators: %s: name of who carried out the assessment. */
-			$out .= self::p( sprintf( __( 'The assessment was carried out by %s, with an automatic check (axe-core) of the main pages and manual checks.', 'rm-accessibility-toolkit' ), $d['third_party'] ) );
+			$who = sprintf( __( 'The assessment was carried out by %s.', 'rm-accessibility-toolkit' ), $d['third_party'] );
 		} else {
 			/* translators: %s: organisation. */
-			$out .= self::p( sprintf( __( 'The assessment was carried out by %s itself (self-assessment), with an automatic check (axe-core) of the main pages and manual checks.', 'rm-accessibility-toolkit' ), $owner ) );
+			$who = sprintf( __( 'The assessment was carried out by %s itself (self-assessment).', 'rm-accessibility-toolkit' ), $owner );
 		}
+		$audit = self::audit();
+		if ( $audit && $audit['pages'] ) {
+			$who .= ' ' . sprintf(
+				/* translators: 1: number of pages, 2: date. */
+				_n( 'An automatic check (axe-core) covered %1$d page on %2$s.', 'An automatic check (axe-core) covered %1$d pages on %2$s.', count( $audit['pages'] ), 'rm-accessibility-toolkit' ),
+				count( $audit['pages'] ),
+				wp_date( 'd/m/Y', (int) $audit['time'] )
+			);
+		}
+		$out .= self::p( $who );
 		if ( $d['checks'] ) {
 			$labels = self::check_labels();
-			$out   .= self::p( __( 'Manual checks carried out:', 'rm-accessibility-toolkit' ) );
+			$out   .= self::p( __( 'The following manual checks were carried out:', 'rm-accessibility-toolkit' ) );
 			$out   .= self::ul(
 				array_map(
 					static function ( $key ) use ( $labels ) {

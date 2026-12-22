@@ -58,7 +58,7 @@ jobs:
         run: |
           bin/build-zip.sh build
           # Files the plugin cannot work without (a broad exclude once dropped assets/vendor).
-          for f in assets/axe-core/axe.min.js assets/admin/audit.js assets/dist/a11y.js vendor/autoload.php languages/rm-accessibility-toolkit-it_IT.mo; do
+          for f in assets/axe-core/axe.min.js assets/axe-core/LICENSE assets/axe-core/LICENSE-3RD-PARTY.txt assets/axe-core/locales/it.json assets/admin/audit.js assets/dist/a11y.js vendor/autoload.php languages/rm-accessibility-toolkit-it_IT.mo; do
             unzip -l build/rm-accessibility-toolkit.zip "rm-accessibility-toolkit/$f" > /dev/null || { echo "missing in zip: $f"; exit 1; }
           done
 

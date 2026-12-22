@@ -7,7 +7,6 @@
 
 namespace RM\A11yToolkit\Admin;
 
-use RM\A11yToolkit\Settings;
 use RM\A11yToolkit\Statement;
 
 defined( 'ABSPATH' ) || exit;
@@ -88,13 +87,27 @@ final class StatementPage {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'rm-accessibility-toolkit' ), 403 );
 		}
 		check_admin_referer( 'rm_a11y_save_statement' );
-		$input = isset( $_POST['rm_a11y_statement'] ) && is_array( $_POST['rm_a11y_statement'] ) ? wp_unslash( $_POST['rm_a11y_statement'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by Statement::sanitize_data().
-		update_option( Statement::DATA_OPTION, Statement::sanitize_data( $input ), false );
-		$msg = 'saved';
-		if ( ! empty( $_POST['rm_a11y_generate'] ) ) {
-			$msg = Statement::generate() > 0 ? 'generated' : 'error';
+		$input   = isset( $_POST['rm_a11y_statement'] ) && is_array( $_POST['rm_a11y_statement'] ) ? wp_unslash( $_POST['rm_a11y_statement'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by Statement::sanitize_data().
+		$data    = Statement::sanitize_data( $input );
+		$refused = 'full' === $data['status'] && ! Statement::full_allowed( $data );
+		if ( $refused ) {
+			$data['status'] = 'partial';
 		}
-		wp_safe_redirect( add_query_arg( 'rm-a11y-msg', $msg, admin_url( 'admin.php?page=' . self::SLUG ) ) );
+		update_option( Statement::DATA_OPTION, $data, false );
+		$args = array( 'rm-a11y-msg' => $refused ? 'full-refused' : 'saved' );
+		if ( ! empty( $_POST['rm_a11y_generate'] ) ) {
+			$result              = Statement::generate( ! empty( $_POST['rm_a11y_replace'] ) );
+			$codes               = array(
+				'rm_a11y_published' => 'published',
+				'rm_a11y_edited'    => 'edited',
+				'rm_a11y_elementor' => 'elementor',
+			);
+			$args['rm-a11y-msg'] = is_wp_error( $result ) ? ( $codes[ $result->get_error_code() ] ?? 'error' ) : 'generated';
+			if ( $refused ) {
+				$args['rm-a11y-full'] = 'refused';
+			}
+		}
+		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php?page=' . self::SLUG ) ) );
 		exit;
 	}
 
@@ -112,7 +125,7 @@ final class StatementPage {
 		echo '<div class="notice notice-info inline rm-a11y-compliance-note"><p>' . esc_html__( 'The automatic check finds only part of the problems (roughly a third). A reliable statement also needs the manual checks below, and it remains the responsibility of whoever runs the site: have it reviewed before you publish it.', 'rm-accessibility-toolkit' ) . '</p></div>';
 
 		echo '<h2>' . esc_html__( '1. Automatic check', 'rm-accessibility-toolkit' ) . '</h2>';
-		echo '<p>' . esc_html__( 'The chosen pages open in this browser and axe-core checks them against WCAG 2.1 level AA, as visitors see them (with the automatic fixes of this plugin).', 'rm-accessibility-toolkit' ) . '</p>';
+		echo '<p>' . esc_html__( 'The chosen pages open in this browser and axe-core checks them against WCAG 2.1 level AA, with the automatic fixes of this plugin. They are checked as you see them while logged in: the admin bar is left out and the choices saved in this browser\'s accessibility panel are ignored.', 'rm-accessibility-toolkit' ) . '</p>';
 		echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Pages to check', 'rm-accessibility-toolkit' ) . '</legend>';
 		foreach ( self::proposed_pages() as $page ) {
 			printf(
@@ -152,7 +165,7 @@ final class StatementPage {
 		self::text( 'site_name', __( 'Site name', 'rm-accessibility-toolkit' ), $data );
 		self::text( 'email', __( 'E-mail for reports', 'rm-accessibility-toolkit' ), $data, 'email' );
 		self::text( 'phone', __( 'Phone (optional)', 'rm-accessibility-toolkit' ), $data );
-		echo '<tr><th scope="row"><label for="rm-a11y-st-status">' . esc_html__( 'Compliance status', 'rm-accessibility-toolkit' ) . '</label></th><td><select id="rm-a11y-st-status" name="rm_a11y_statement[status]">';
+		echo '<tr><th scope="row"><label for="rm-a11y-st-status">' . esc_html__( 'Compliance status', 'rm-accessibility-toolkit' ) . '</label></th><td><select id="rm-a11y-st-status" name="rm_a11y_statement[status]" aria-describedby="rm-a11y-st-status-help">';
 		foreach (
 			array(
 				'full'    => __( 'Fully compliant', 'rm-accessibility-toolkit' ),
@@ -163,9 +176,7 @@ final class StatementPage {
 			printf( '<option value="%1$s"%2$s>%3$s</option>', esc_attr( $value ), selected( $data['status'], $value, false ), esc_html( $label ) );
 		}
 		echo '</select>';
-		if ( $audit && $audit['violations'] && 'full' === $data['status'] ) {
-			echo '<p class="description">' . esc_html__( 'The automatic check found problems: the site cannot be declared fully compliant until they are fixed.', 'rm-accessibility-toolkit' ) . '</p>';
-		}
+		echo '<p class="description" id="rm-a11y-st-status-help">' . esc_html__( 'Fully compliant can be declared only when the automatic check finds no problem, nothing is listed as not accessible and every manual check is ticked; otherwise the statement says partially compliant.', 'rm-accessibility-toolkit' ) . '</p>';
 		echo '</td></tr>';
 		self::text( 'date', __( 'Date of the assessment', 'rm-accessibility-toolkit' ), $data, 'date' );
 		echo '<tr><th scope="row"><label for="rm-a11y-st-method">' . esc_html__( 'Assessment carried out by', 'rm-accessibility-toolkit' ) . '</label></th><td><select id="rm-a11y-st-method" name="rm_a11y_statement[method]">';
@@ -180,10 +191,12 @@ final class StatementPage {
 		self::textarea( 'enforcement', __( 'Enforcement procedure', 'rm-accessibility-toolkit' ), $data['enforcement'], '' );
 		echo '</table>';
 
-		$id = (int) Settings::get( 'statement_page_id', 0 );
+		$id = Statement::page_id();
 		echo '<h2>' . esc_html__( '4. Page', 'rm-accessibility-toolkit' ) . '</h2>';
-		if ( $id > 0 && get_post( $id ) && 'trash' !== get_post_status( $id ) ) {
-			$status = 'publish' === get_post_status( $id ) ? __( 'published', 'rm-accessibility-toolkit' ) : __( 'draft', 'rm-accessibility-toolkit' );
+		$button = '';
+		if ( $id > 0 ) {
+			$published = 'publish' === get_post_status( $id );
+			$status    = $published ? __( 'published', 'rm-accessibility-toolkit' ) : __( 'draft', 'rm-accessibility-toolkit' );
 			printf(
 				'<p>%1$s <a href="%2$s">%3$s</a></p>',
 				/* translators: %s: page status (draft or published). */
@@ -191,13 +204,28 @@ final class StatementPage {
 				esc_url( admin_url( 'post.php?post=' . $id . '&action=edit' ) ),
 				esc_html__( 'Edit the page', 'rm-accessibility-toolkit' )
 			);
-			echo '<p class="description">' . esc_html__( 'Creating it again replaces its content with the data above (WordPress keeps the previous version among the revisions). The panel links it once it is published, unless a statement address is set in the Panel tab.', 'rm-accessibility-toolkit' ) . '</p>';
-			$button = __( 'Save and update the page', 'rm-accessibility-toolkit' );
+			if ( Statement::page_uses_elementor( $id ) ) {
+				echo '<p class="description">' . esc_html__( 'The page is built with Elementor, so it cannot be updated from here: change it in Elementor.', 'rm-accessibility-toolkit' ) . '</p>';
+			} else {
+				echo '<p class="description">' . esc_html__( 'Updating it replaces its content with the data above. The panel links it once it is published, unless a statement address is set in the Panel tab.', 'rm-accessibility-toolkit' ) . '</p>';
+				$edited = Statement::page_edited( $id );
+				if ( $published || $edited ) {
+					$warning = $published && $edited
+						? __( 'Replace the published page, including the changes made to it by hand: visitors see the new text at once.', 'rm-accessibility-toolkit' )
+						: ( $published ? __( 'Replace the published page: visitors see the new text at once.', 'rm-accessibility-toolkit' ) : __( 'Replace the page, including the changes made to it by hand.', 'rm-accessibility-toolkit' ) );
+					printf( '<p><label><input type="checkbox" name="rm_a11y_replace" value="1"> %s</label></p>', esc_html( $warning ) );
+				}
+				$button = __( 'Save and update the page', 'rm-accessibility-toolkit' );
+			}
 		} else {
 			echo '<p class="description">' . esc_html__( 'The page is created as a draft: check it, complete it and publish it. The panel links it once it is published.', 'rm-accessibility-toolkit' ) . '</p>';
 			$button = __( 'Save and create the draft page', 'rm-accessibility-toolkit' );
 		}
-		echo '<p class="submit"><button type="submit" class="button">' . esc_html__( 'Save', 'rm-accessibility-toolkit' ) . '</button> <button type="submit" class="button button-primary" name="rm_a11y_generate" value="1">' . esc_html( $button ) . '</button></p>';
+		echo '<p class="submit"><button type="submit" class="button">' . esc_html__( 'Save', 'rm-accessibility-toolkit' ) . '</button>';
+		if ( '' !== $button ) {
+			echo ' <button type="submit" class="button button-primary" name="rm_a11y_generate" value="1">' . esc_html( $button ) . '</button>';
+		}
+		echo '</p>';
 		echo '</form></div>';
 	}
 
@@ -206,13 +234,24 @@ final class StatementPage {
 	 */
 	private static function messages(): void {
 		$msg      = isset( $_GET['rm-a11y-msg'] ) ? sanitize_key( wp_unslash( $_GET['rm-a11y-msg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		$id       = Statement::page_id();
+		$live     = $id > 0 && 'publish' === get_post_status( $id );
 		$messages = array(
-			'saved'     => array( 'success', __( 'Statement data saved.', 'rm-accessibility-toolkit' ) ),
-			'generated' => array( 'success', __( 'Statement page saved as you see it below: check it before publishing.', 'rm-accessibility-toolkit' ) ),
-			'error'     => array( 'error', __( 'The page could not be created.', 'rm-accessibility-toolkit' ) ),
+			'saved'        => array( 'success', __( 'Statement data saved.', 'rm-accessibility-toolkit' ) ),
+			'full-refused' => array( 'warning', __( 'Statement data saved as partially compliant: fully compliant needs no known problem and every manual check ticked.', 'rm-accessibility-toolkit' ) ),
+			'generated'    => $live
+				? array( 'success', __( 'Statement page updated: visitors already see the new text.', 'rm-accessibility-toolkit' ) )
+				: array( 'success', __( 'Statement page saved as a draft: open it, check it and publish it.', 'rm-accessibility-toolkit' ) ),
+			'published'    => array( 'warning', __( 'The page is already published and was not changed. To replace it, tick the box above the buttons.', 'rm-accessibility-toolkit' ) ),
+			'edited'       => array( 'warning', __( 'The page was changed by hand and was not replaced. To replace it anyway, tick the box above the buttons.', 'rm-accessibility-toolkit' ) ),
+			'elementor'    => array( 'warning', __( 'The page is built with Elementor and was not changed: update it in Elementor.', 'rm-accessibility-toolkit' ) ),
+			'error'        => array( 'error', __( 'The page could not be saved.', 'rm-accessibility-toolkit' ) ),
 		);
 		if ( isset( $messages[ $msg ] ) ) {
 			printf( '<div class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>', esc_attr( $messages[ $msg ][0] ), esc_html( $messages[ $msg ][1] ) );
+		}
+		if ( isset( $_GET['rm-a11y-full'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+			printf( '<div class="notice notice-warning is-dismissible"><p>%s</p></div>', esc_html( $messages['full-refused'][1] ) );
 		}
 	}
 
@@ -241,7 +280,25 @@ final class StatementPage {
 			)
 		);
 		if ( ! empty( $audit['skipped'] ) ) {
-			echo '<div class="notice notice-error inline"><p>' . esc_html__( 'Some pages could not be opened inside the check (a security setting forbids frames) and were skipped.', 'rm-accessibility-toolkit' ) . '</p></div>';
+			$reasons = array(
+				'blocked' => __( 'it cannot be opened inside the check (a security setting forbids frames, or it is on another address)', 'rm-accessibility-toolkit' ),
+				'timeout' => __( 'it took too long to load', 'rm-accessibility-toolkit' ),
+				'error'   => __( 'the check could not run on it', 'rm-accessibility-toolkit' ),
+			);
+			$class   = $audit['pages'] ? 'notice notice-warning inline' : 'notice notice-error inline rm-a11y-audit-nothing';
+			echo '<div class="' . esc_attr( $class ) . '"><p>' . ( $audit['pages'] ? esc_html__( 'These pages were not checked:', 'rm-accessibility-toolkit' ) : esc_html__( 'No page could be checked, so there is no result:', 'rm-accessibility-toolkit' ) ) . '</p><ul>';
+			foreach ( $audit['skipped'] as $item ) {
+				$item = is_array( $item ) ? $item : array(
+					'url'    => (string) $item,
+					'reason' => 'error',
+				);
+				printf( '<li>%1$s — %2$s</li>', esc_html( $item['url'] ), esc_html( $reasons[ $item['reason'] ] ?? $reasons['error'] ) );
+			}
+			echo '</ul></div>';
+		}
+		if ( ! $audit['pages'] ) {
+			echo '</div>';
+			return;
 		}
 		if ( ! $audit['violations'] ) {
 			echo '<div class="notice notice-success inline"><p>' . esc_html__( 'The automatic check found no problems on these pages. The manual checks are still needed.', 'rm-accessibility-toolkit' ) . '</p></div></div>';

@@ -71,17 +71,17 @@
       var frame = document.createElement('iframe');
       var done = false;
       var timer;
-      function finish(result) {
+      function finish(result, reason) {
         if (done) {
           return;
         }
         done = true;
         clearTimeout(timer);
         frame.remove();
-        resolve(result);
+        resolve(result || { url: url, reason: reason || 'error' });
       }
       timer = setTimeout(function () {
-        finish(null);
+        finish(null, 'timeout');
       }, 45000);
       frame.title = url;
       frame.setAttribute('tabindex', '-1');
@@ -96,7 +96,7 @@
             throw new Error('no document');
           }
         } catch (e) {
-          finish(null);
+          finish(null, 'blocked');
           return;
         }
         wait(1500)
@@ -121,10 +121,13 @@
             });
           })
           .catch(function () {
-            finish(null);
+            finish(null, 'error');
           });
       });
-      frame.src = url;
+      // The flag makes the page ignore the choices saved in this browser's accessibility panel.
+      var src = new URL(url);
+      src.searchParams.set('rm_a11y_audit', '1');
+      frame.src = src.href;
       preview.appendChild(frame);
     });
   }
@@ -172,10 +175,10 @@
       chain = chain.then(function () {
         say(format(cfg.texts.progress, [i + 1, urls.length, url]));
         return checkPage(url).then(function (result) {
-          if (result) {
+          if (result.violations) {
             pages.push(result);
           } else {
-            skipped.push(url);
+            skipped.push(result);
           }
         });
       });

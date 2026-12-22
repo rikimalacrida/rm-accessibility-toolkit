@@ -30,7 +30,7 @@ Le scelte salvate dai visitatori nel loro browser (`localStorage`) non si posson
 
 == Credits ==
 
-Il controllo automatico usa axe-core di Deque Systems (licenza MPL-2.0), incluso in `assets/axe-core` con la sua licenza.
+Il controllo automatico usa axe-core 4.14.1 di Deque Systems (licenza MPL-2.0, codice sorgente: https://github.com/dequelabs/axe-core), incluso senza modifiche in `assets/axe-core` con la sua licenza (`LICENSE`) e le licenze dei componenti di terze parti che contiene (`LICENSE-3RD-PARTY.txt`).
 
 == Changelog ==
 

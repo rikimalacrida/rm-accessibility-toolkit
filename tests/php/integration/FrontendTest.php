@@ -129,4 +129,12 @@ class FrontendTest extends \WP_UnitTestCase {
 		$this->assertContains( 'rmA11yConfig', apply_filters( 'rocket_delay_js_exclusions', array() ) );
 		$this->assertContains( 'rm-accessibility-toolkit', apply_filters( 'litespeed_optm_js_defer_exc', array() ) );
 	}
+
+	public function test_audit_view_ignores_the_choices_stored_in_the_browser(): void {
+		$_GET['rm_a11y_audit'] = '1';
+		$head                  = $this->head();
+		unset( $_GET['rm_a11y_audit'] );
+		$this->assertStringContainsString( '"remember":false', $head );
+		$this->assertStringContainsString( '"remember":true', $this->head() );
+	}
 }

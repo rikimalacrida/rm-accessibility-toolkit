@@ -12,6 +12,7 @@ class StatementTest extends \WP_UnitTestCase {
 		delete_option( Settings::OPTION );
 		delete_option( Statement::DATA_OPTION );
 		delete_option( Statement::AUDIT_OPTION );
+		delete_option( Statement::PAGE_OPTION );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		set_current_screen( 'front' );
 	}
@@ -79,7 +80,7 @@ class StatementTest extends \WP_UnitTestCase {
 		$this->assertSame( 'Contrasto insufficiente', $rules['color-contrast']['help'] );
 		$this->assertSame( '', $rules['color-contrast']['help_url'] );
 		$this->assertArrayNotHasKey( 'region', $rules );
-		$this->assertSame( array( home_url( '/chiuso/' ) ), $audit['skipped'] );
+		$this->assertSame( array( array( 'url' => home_url( '/chiuso/' ), 'reason' => 'error' ) ), $audit['skipped'] );
 		$this->assertSame( $audit, Statement::audit() );
 	}
 
@@ -151,7 +152,7 @@ class StatementTest extends \WP_UnitTestCase {
 		$id = Statement::generate();
 		$this->assertSame( 'draft', get_post_status( $id ) );
 		$this->assertSame( 'page', get_post_type( $id ) );
-		$this->assertSame( $id, (int) Settings::get( 'statement_page_id' ) );
+		$this->assertSame( $id, Statement::page_id() );
 		update_option( Statement::DATA_OPTION, Statement::sanitize_data( array( 'owner' => 'Bianchi' ) ) );
 		$this->assertSame( $id, Statement::generate(), 'same page' );
 		$this->assertStringContainsString( 'Bianchi', get_post_field( 'post_content', $id ) );
@@ -200,8 +201,97 @@ class StatementTest extends \WP_UnitTestCase {
 	}
 
 	public function test_a_typed_statement_address_wins_over_the_generated_page(): void {
-		$id = self::factory()->post->create( array( 'post_type' => 'page' ) );
-		update_option( Settings::OPTION, Settings::merge( Settings::defaults(), array( 'statement_page_id' => $id, 'statement_url' => 'https://example.org/dichiarazione/' ) ) );
+		update_option( Statement::DATA_OPTION, Statement::sanitize_data( array() ) );
+		wp_publish_post( Statement::generate() );
+		update_option( Settings::OPTION, Settings::merge( Settings::defaults(), array( 'statement_url' => 'https://example.org/dichiarazione/' ) ) );
 		$this->assertSame( 'https://example.org/dichiarazione/', Statement::link_url() );
+	}
+
+	public function test_assessment_sentence_mentions_only_what_was_done(): void {
+		$content = Statement::content( Statement::sanitize_data( array( 'owner' => 'Rossi' ) ) );
+		$this->assertStringNotContainsString( 'axe-core', $content, 'no audit was run' );
+		$this->assertStringNotContainsString( 'manual checks', $content, 'nothing ticked' );
+		Statement::save_audit( $this->audit_input() );
+		$content = Statement::content( Statement::sanitize_data( array( 'owner' => 'Rossi', 'checks' => array( 'keyboard' ) ) ) );
+		$this->assertStringContainsString( 'axe-core', $content );
+		$this->assertStringContainsString( '2 pages', $content );
+		$this->assertStringContainsString( 'manual checks', $content );
+	}
+
+	public function test_full_compliance_is_allowed_only_without_known_problems_and_with_every_check(): void {
+		$all = array( 'status' => 'full', 'checks' => Statement::CHECKS );
+		$this->assertTrue( Statement::full_allowed( Statement::sanitize_data( $all ) ) );
+		$this->assertFalse( Statement::full_allowed( Statement::sanitize_data( array( 'status' => 'full' ) ) ), 'manual checks missing' );
+		$this->assertFalse( Statement::full_allowed( Statement::sanitize_data( $all + array( 'non_compliant' => 'Contrasto' ) ) ), 'content listed as not accessible' );
+		Statement::save_audit( $this->audit_input() );
+		$this->assertFalse( Statement::full_allowed( Statement::sanitize_data( $all ) ), 'audit found problems' );
+		$content = Statement::content( Statement::sanitize_data( $all ) );
+		$this->assertStringNotContainsString( 'is fully compliant', $content, 'never claimed when not allowed' );
+		$this->assertStringContainsString( 'partially compliant', $content );
+	}
+
+	public function test_published_or_edited_page_is_not_replaced_without_confirmation(): void {
+		update_option( Statement::DATA_OPTION, Statement::sanitize_data( array( 'owner' => 'Rossi' ) ) );
+		$id = Statement::generate();
+		wp_update_post( array( 'ID' => $id, 'post_content' => 'Testo scritto a mano' ) );
+		update_option( Statement::DATA_OPTION, Statement::sanitize_data( array( 'owner' => 'Bianchi' ) ) );
+		$result = Statement::generate();
+		$this->assertWPError( $result );
+		$this->assertSame( 'rm_a11y_edited', $result->get_error_code() );
+		$this->assertSame( 'Testo scritto a mano', get_post_field( 'post_content', $id ) );
+		$this->assertSame( $id, Statement::generate( true ), 'replaced when confirmed' );
+		$this->assertStringContainsString( 'Bianchi', get_post_field( 'post_content', $id ) );
+
+		wp_publish_post( $id );
+		update_option( Statement::DATA_OPTION, Statement::sanitize_data( array( 'owner' => 'Verdi' ) ) );
+		$result = Statement::generate();
+		$this->assertWPError( $result );
+		$this->assertSame( 'rm_a11y_published', $result->get_error_code() );
+		$this->assertStringNotContainsString( 'Verdi', get_post_field( 'post_content', $id ) );
+	}
+
+	public function test_elementor_page_is_never_overwritten(): void {
+		update_option( Statement::DATA_OPTION, Statement::sanitize_data( array( 'owner' => 'Rossi' ) ) );
+		$id = Statement::generate();
+		update_post_meta( $id, '_elementor_edit_mode', 'builder' );
+		$result = Statement::generate( true );
+		$this->assertWPError( $result );
+		$this->assertSame( 'rm_a11y_elementor', $result->get_error_code() );
+	}
+
+	public function test_page_id_is_not_part_of_the_settings_export(): void {
+		update_option( Statement::DATA_OPTION, Statement::sanitize_data( array( 'owner' => 'Rossi' ) ) );
+		Statement::generate();
+		$this->assertArrayNotHasKey( 'statement_page_id', \RM\A11yToolkit\Admin\Admin::export_payload()['settings'] );
+	}
+
+	public function test_a_page_that_is_not_the_statement_is_never_linked_or_overwritten(): void {
+		$other = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => 'Chi siamo' ) );
+		update_option( Statement::PAGE_OPTION, $other );
+		$this->assertSame( 0, Statement::page_id() );
+		$this->assertSame( '', Statement::link_url() );
+		update_option( Statement::DATA_OPTION, Statement::sanitize_data( array( 'owner' => 'Rossi' ) ) );
+		$this->assertNotSame( $other, Statement::generate() );
+		$this->assertSame( 'Chi siamo', get_post_field( 'post_content', $other ) );
+	}
+
+	public function test_all_pages_skipped_is_kept_with_reasons(): void {
+		$audit = Statement::save_audit(
+			array(
+				'pages'   => array(),
+				'skipped' => array(
+					array( 'url' => home_url( '/a/' ), 'reason' => 'blocked' ),
+					array( 'url' => home_url( '/b/' ), 'reason' => 'bogus' ),
+				),
+			)
+		);
+		$this->assertSame( array(), $audit['pages'] );
+		$this->assertSame(
+			array(
+				array( 'url' => home_url( '/a/' ), 'reason' => 'blocked' ),
+				array( 'url' => home_url( '/b/' ), 'reason' => 'error' ),
+			),
+			$audit['skipped']
+		);
 	}
 }

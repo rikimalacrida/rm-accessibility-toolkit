@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T14:19:06+00:00\n"
-"Project-Id-Version: Accessibility Toolkit 0.1.1\n"
+"POT-Creation-Date: 2026-12-22T14:35:08+00:00\n"
+"Project-Id-Version: Accessibility Toolkit 0.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rm-accessibility-toolkit\n"
 "X-Domain: rm-accessibility-toolkit\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -39,9 +39,9 @@ msgstr ""
 
 #: includes/Admin/Admin.php:41
 #: includes/Admin/SettingsPage.php:172
-#: includes/Admin/StatementPage.php:110
-#: includes/Settings.php:72
-#: includes/Statement.php:298
+#: includes/Admin/StatementPage.php:123
+#: includes/Settings.php:71
+#: includes/Statement.php:382
 msgid "Accessibility statement"
 msgstr ""
 
@@ -54,7 +54,7 @@ msgid "Some panel colours have a contrast below 4.5:1 (WCAG AA): the panel may b
 msgstr ""
 
 #: includes/Admin/Admin.php:150
-#: includes/Admin/StatementPage.php:88
+#: includes/Admin/StatementPage.php:87
 msgid "You are not allowed to do this."
 msgstr ""
 
@@ -340,273 +340,325 @@ msgstr ""
 msgid "Import"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:30
+#: includes/Admin/StatementPage.php:29
 msgid "Home page"
 msgstr ""
 
 #. translators: 1: page number, 2: number of pages, 3: page address.
-#: includes/Admin/StatementPage.php:74
+#: includes/Admin/StatementPage.php:73
 #, php-format
 msgid "Checking page %1$d of %2$d: %3$s"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:75
+#: includes/Admin/StatementPage.php:74
 msgid "Saving the results…"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:76
+#: includes/Admin/StatementPage.php:75
 msgid "Choose at least one page."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:77
+#: includes/Admin/StatementPage.php:76
 msgid "The results could not be saved. Reload the page and try again."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:78
+#: includes/Admin/StatementPage.php:77
 msgid "Only addresses of this site can be checked."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:112
+#: includes/Admin/StatementPage.php:125
 msgid "The automatic check finds only part of the problems (roughly a third). A reliable statement also needs the manual checks below, and it remains the responsibility of whoever runs the site: have it reviewed before you publish it."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:114
+#: includes/Admin/StatementPage.php:127
 msgid "1. Automatic check"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:115
-msgid "The chosen pages open in this browser and axe-core checks them against WCAG 2.1 level AA, as visitors see them (with the automatic fixes of this plugin)."
+#: includes/Admin/StatementPage.php:128
+msgid "The chosen pages open in this browser and axe-core checks them against WCAG 2.1 level AA, with the automatic fixes of this plugin. They are checked as you see them while logged in: the admin bar is left out and the choices saved in this browser's accessibility panel are ignored."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:116
+#: includes/Admin/StatementPage.php:129
 msgid "Pages to check"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:127
+#: includes/Admin/StatementPage.php:140
 msgid "Other addresses of this site (one per line)"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:128
+#: includes/Admin/StatementPage.php:141
 msgid "Check the pages"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:138
+#: includes/Admin/StatementPage.php:151
 msgid "2. Manual checks"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:139
+#: includes/Admin/StatementPage.php:152
 msgid "Tick what has been checked by hand: the statement lists it."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:139
+#: includes/Admin/StatementPage.php:152
 msgid "Manual checks"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:150
+#: includes/Admin/StatementPage.php:163
 msgid "3. Statement data"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:151
+#: includes/Admin/StatementPage.php:164
 msgid "Organisation or owner of the site"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:152
+#: includes/Admin/StatementPage.php:165
 msgid "Site name"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:153
+#: includes/Admin/StatementPage.php:166
 msgid "E-mail for reports"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:154
+#: includes/Admin/StatementPage.php:167
 msgid "Phone (optional)"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:155
-#: includes/Statement.php:328
+#: includes/Admin/StatementPage.php:168
+#: includes/Statement.php:420
 msgid "Compliance status"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:158
+#: includes/Admin/StatementPage.php:171
 msgid "Fully compliant"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:159
+#: includes/Admin/StatementPage.php:172
 msgid "Partially compliant"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:160
+#: includes/Admin/StatementPage.php:173
 msgid "Not compliant"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:167
-msgid "The automatic check found problems: the site cannot be declared fully compliant until they are fixed."
+#: includes/Admin/StatementPage.php:179
+msgid "Fully compliant can be declared only when the automatic check finds no problem, nothing is listed as not accessible and every manual check is ticked; otherwise the statement says partially compliant."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:170
+#: includes/Admin/StatementPage.php:181
 msgid "Date of the assessment"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:171
+#: includes/Admin/StatementPage.php:182
 msgid "Assessment carried out by"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:172
+#: includes/Admin/StatementPage.php:183
 msgid "The organisation itself (self-assessment)"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:173
+#: includes/Admin/StatementPage.php:184
 msgid "Someone else (name below)"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:175
+#: includes/Admin/StatementPage.php:186
 msgid "Who carried out the assessment"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:177
+#: includes/Admin/StatementPage.php:188
 msgid "Content that is not accessible (one per line)"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:177
+#: includes/Admin/StatementPage.php:188
 msgid "Filled in from the automatic check when empty: rewrite each line in plain words and add what the manual checks found."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:178
+#: includes/Admin/StatementPage.php:189
 msgid "Disproportionate burden (optional)"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:178
+#: includes/Admin/StatementPage.php:189
 msgid "Content not made accessible because the cost would be excessive, with the reason."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:179
+#: includes/Admin/StatementPage.php:190
 msgid "Content outside the scope (optional)"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:179
+#: includes/Admin/StatementPage.php:190
 msgid "For example third-party content not under your control, or archived documents."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:180
-#: includes/Statement.php:391
+#: includes/Admin/StatementPage.php:191
+#: includes/Statement.php:493
 msgid "Enforcement procedure"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:184
+#: includes/Admin/StatementPage.php:195
 msgid "4. Page"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:186
+#: includes/Admin/StatementPage.php:199
 msgid "published"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:186
+#: includes/Admin/StatementPage.php:199
 msgid "draft"
 msgstr ""
 
 #. translators: %s: page status (draft or published).
-#: includes/Admin/StatementPage.php:190
+#: includes/Admin/StatementPage.php:203
 #, php-format
 msgid "The statement page exists (%s)."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:192
+#: includes/Admin/StatementPage.php:205
 msgid "Edit the page"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:194
-msgid "Creating it again replaces its content with the data above (WordPress keeps the previous version among the revisions). The panel links it once it is published, unless a statement address is set in the Panel tab."
-msgstr ""
-
-#: includes/Admin/StatementPage.php:195
-msgid "Save and update the page"
-msgstr ""
-
-#: includes/Admin/StatementPage.php:197
-msgid "The page is created as a draft: check it, complete it and publish it. The panel links it once it is published."
-msgstr ""
-
-#: includes/Admin/StatementPage.php:198
-msgid "Save and create the draft page"
-msgstr ""
-
-#: includes/Admin/StatementPage.php:200
-msgid "Save"
+#: includes/Admin/StatementPage.php:208
+msgid "The page is built with Elementor, so it cannot be updated from here: change it in Elementor."
 msgstr ""
 
 #: includes/Admin/StatementPage.php:210
+msgid "Updating it replaces its content with the data above. The panel links it once it is published, unless a statement address is set in the Panel tab."
+msgstr ""
+
+#: includes/Admin/StatementPage.php:214
+msgid "Replace the published page, including the changes made to it by hand: visitors see the new text at once."
+msgstr ""
+
+#: includes/Admin/StatementPage.php:215
+msgid "Replace the published page: visitors see the new text at once."
+msgstr ""
+
+#: includes/Admin/StatementPage.php:215
+msgid "Replace the page, including the changes made to it by hand."
+msgstr ""
+
+#: includes/Admin/StatementPage.php:218
+msgid "Save and update the page"
+msgstr ""
+
+#: includes/Admin/StatementPage.php:221
+msgid "The page is created as a draft: check it, complete it and publish it. The panel links it once it is published."
+msgstr ""
+
+#: includes/Admin/StatementPage.php:222
+msgid "Save and create the draft page"
+msgstr ""
+
+#: includes/Admin/StatementPage.php:224
+msgid "Save"
+msgstr ""
+
+#: includes/Admin/StatementPage.php:240
 msgid "Statement data saved."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:211
-msgid "Statement page saved as you see it below: check it before publishing."
+#: includes/Admin/StatementPage.php:241
+msgid "Statement data saved as partially compliant: fully compliant needs no known problem and every manual check ticked."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:212
-msgid "The page could not be created."
+#: includes/Admin/StatementPage.php:243
+msgid "Statement page updated: visitors already see the new text."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:226
+#: includes/Admin/StatementPage.php:244
+msgid "Statement page saved as a draft: open it, check it and publish it."
+msgstr ""
+
+#: includes/Admin/StatementPage.php:245
+msgid "The page is already published and was not changed. To replace it, tick the box above the buttons."
+msgstr ""
+
+#: includes/Admin/StatementPage.php:246
+msgid "The page was changed by hand and was not replaced. To replace it anyway, tick the box above the buttons."
+msgstr ""
+
+#: includes/Admin/StatementPage.php:247
+msgid "The page is built with Elementor and was not changed: update it in Elementor."
+msgstr ""
+
+#: includes/Admin/StatementPage.php:248
+msgid "The page could not be saved."
+msgstr ""
+
+#: includes/Admin/StatementPage.php:265
 msgid "Critical"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:227
+#: includes/Admin/StatementPage.php:266
 msgid "Serious"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:228
+#: includes/Admin/StatementPage.php:267
 msgid "Moderate"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:229
+#: includes/Admin/StatementPage.php:268
 msgid "Minor"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:231
+#: includes/Admin/StatementPage.php:270
 msgid "Last check"
 msgstr ""
 
 #. translators: 1: date and time, 2: number of pages.
-#: includes/Admin/StatementPage.php:237
+#: includes/Admin/StatementPage.php:276
 #, php-format
 msgid "%1$s, %2$d page."
 msgid_plural "%1$s, %2$d pages."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/StatementPage.php:244
-msgid "Some pages could not be opened inside the check (a security setting forbids frames) and were skipped."
+#: includes/Admin/StatementPage.php:284
+msgid "it cannot be opened inside the check (a security setting forbids frames, or it is on another address)"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:247
+#: includes/Admin/StatementPage.php:285
+msgid "it took too long to load"
+msgstr ""
+
+#: includes/Admin/StatementPage.php:286
+msgid "the check could not run on it"
+msgstr ""
+
+#: includes/Admin/StatementPage.php:289
+msgid "These pages were not checked:"
+msgstr ""
+
+#: includes/Admin/StatementPage.php:289
+msgid "No page could be checked, so there is no result:"
+msgstr ""
+
+#: includes/Admin/StatementPage.php:304
 msgid "The automatic check found no problems on these pages. The manual checks are still needed."
 msgstr ""
 
-#: includes/Admin/StatementPage.php:250
+#: includes/Admin/StatementPage.php:307
 msgid "Problem"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:250
+#: includes/Admin/StatementPage.php:307
 msgid "Severity"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:250
+#: includes/Admin/StatementPage.php:307
 msgid "WCAG criterion"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:250
+#: includes/Admin/StatementPage.php:307
 msgid "Elements"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:250
+#: includes/Admin/StatementPage.php:307
 msgid "Pages"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:254
+#: includes/Admin/StatementPage.php:311
 msgid "How to fix it"
 msgstr ""
 
-#: includes/Admin/StatementPage.php:254
+#: includes/Admin/StatementPage.php:311
 msgid "(opens in a new window)"
 msgstr ""
 
@@ -624,7 +676,7 @@ msgid "Text"
 msgstr ""
 
 #: includes/Elementor/A11yButtonWidget.php:69
-#: includes/Settings.php:70
+#: includes/Settings.php:69
 #: includes/Shortcodes.php:32
 msgid "Accessibility"
 msgstr ""
@@ -715,121 +767,121 @@ msgstr ""
 msgid "Increase text size"
 msgstr ""
 
-#: includes/Settings.php:71
+#: includes/Settings.php:70
 msgid "Reset"
 msgstr ""
 
-#: includes/Settings.php:73
-#: includes/Statement.php:395
+#: includes/Settings.php:72
+#: includes/Statement.php:497
 msgid "Accessibility tools"
 msgstr ""
 
-#: includes/Settings.php:74
+#: includes/Settings.php:73
 msgid "Skip to content"
 msgstr ""
 
-#: includes/Settings.php:75
+#: includes/Settings.php:74
 msgid " (opens in a new window)"
 msgstr ""
 
-#: includes/Settings.php:84
+#: includes/Settings.php:83
 msgid "Text size"
 msgstr ""
 
-#: includes/Settings.php:85
+#: includes/Settings.php:84
 msgid "Text spacing"
 msgstr ""
 
-#: includes/Settings.php:86
+#: includes/Settings.php:85
 msgid "Line height"
 msgstr ""
 
-#: includes/Settings.php:87
+#: includes/Settings.php:86
 msgid "Readable font"
 msgstr ""
 
-#: includes/Settings.php:88
+#: includes/Settings.php:87
 msgid "Dyslexia font"
 msgstr ""
 
-#: includes/Settings.php:89
+#: includes/Settings.php:88
 msgid "High contrast"
 msgstr ""
 
-#: includes/Settings.php:90
+#: includes/Settings.php:89
 msgid "Invert colours"
 msgstr ""
 
-#: includes/Settings.php:91
+#: includes/Settings.php:90
 msgid "Grayscale"
 msgstr ""
 
-#: includes/Settings.php:92
+#: includes/Settings.php:91
 msgid "Reduce saturation"
 msgstr ""
 
-#: includes/Settings.php:93
+#: includes/Settings.php:92
 msgid "Underline links"
 msgstr ""
 
-#: includes/Settings.php:94
+#: includes/Settings.php:93
 msgid "Big cursor"
 msgstr ""
 
-#: includes/Settings.php:95
+#: includes/Settings.php:94
 msgid "Reading guide"
 msgstr ""
 
-#: includes/Settings.php:96
+#: includes/Settings.php:95
 msgid "Stop animations"
 msgstr ""
 
-#: includes/Settings.php:97
+#: includes/Settings.php:96
 msgid "Hide images"
 msgstr ""
 
-#: includes/Statement.php:62
+#: includes/Statement.php:66
 msgid "The whole site can be used with the keyboard alone, the focus is always visible and never trapped."
 msgstr ""
 
-#: includes/Statement.php:63
+#: includes/Statement.php:67
 msgid "The main pages were read with a screen reader (NVDA, VoiceOver or TalkBack)."
 msgstr ""
 
-#: includes/Statement.php:64
+#: includes/Statement.php:68
 msgid "At 200% zoom and with larger text nothing is cut off or overlaps."
 msgstr ""
 
-#: includes/Statement.php:65
+#: includes/Statement.php:69
 msgid "Informative images have a meaningful text alternative; decorative ones have an empty one."
 msgstr ""
 
-#: includes/Statement.php:66
+#: includes/Statement.php:70
 msgid "Videos have captions and audio content has a transcript."
 msgstr ""
 
-#: includes/Statement.php:67
+#: includes/Statement.php:71
 msgid "Forms have labels, instructions and understandable error messages."
 msgstr ""
 
-#: includes/Statement.php:68
+#: includes/Statement.php:72
 msgid "Text on images and gradients has enough contrast."
 msgstr ""
 
-#: includes/Statement.php:69
+#: includes/Statement.php:73
 msgid "Downloadable documents (PDF) are accessible."
 msgstr ""
 
-#: includes/Statement.php:70
+#: includes/Statement.php:74
 msgid "Headings, reading order and page titles are consistent."
 msgstr ""
 
-#: includes/Statement.php:91
+#: includes/Statement.php:95
 msgid "If the reply is unsatisfactory, or there is no reply within 30 days, you can report it to AgID (Agenzia per l'Italia Digitale) with the form on agid.gov.it."
 msgstr ""
 
 #. translators: 1: number of elements, 2: list of page paths.
-#: includes/Statement.php:257
+#: includes/Statement.php:265
 #, php-format
 msgid "%1$d element, on %2$s"
 msgid_plural "%1$d elements, on %2$s"
@@ -837,89 +889,97 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: organisation, 2: site name, 3: site address.
-#: includes/Statement.php:322
+#: includes/Statement.php:411
 #, php-format
 msgid "%1$s is committed to making its website %2$s (%3$s) accessible, in line with the accessibility rules in force (Law no. 4 of 9 January 2004 as amended, and Legislative Decree no. 82 of 27 May 2022 implementing the European Accessibility Act) and with the technical standard UNI EN 301549, which refers to WCAG 2.1 level AA."
 msgstr ""
 
-#: includes/Statement.php:330
+#: includes/Statement.php:422
 msgid "This website is fully compliant with the requirements of UNI EN 301549 (WCAG 2.1 level AA)."
 msgstr ""
 
-#: includes/Statement.php:331
+#: includes/Statement.php:423
 msgid "This website is partially compliant with the requirements of UNI EN 301549 (WCAG 2.1 level AA), because of the cases listed below."
 msgstr ""
 
-#: includes/Statement.php:332
+#: includes/Statement.php:424
 msgid "This website is not compliant with the requirements of UNI EN 301549 (WCAG 2.1 level AA): the main cases are listed below."
 msgstr ""
 
-#: includes/Statement.php:338
+#: includes/Statement.php:430
 msgid "Content that is not accessible"
 msgstr ""
 
-#: includes/Statement.php:340
+#: includes/Statement.php:432
 msgid "Non-compliance with the rules"
 msgstr ""
 
-#: includes/Statement.php:344
+#: includes/Statement.php:436
 msgid "Disproportionate burden"
 msgstr ""
 
-#: includes/Statement.php:348
+#: includes/Statement.php:440
 msgid "Content outside the scope of the rules"
 msgstr ""
 
-#: includes/Statement.php:353
+#: includes/Statement.php:445
 msgid "Preparation of this statement"
 msgstr ""
 
 #. translators: %s: date.
-#: includes/Statement.php:355
+#: includes/Statement.php:447
 #, php-format
 msgid "This statement was prepared on %s."
 msgstr ""
 
 #. translators: %s: name of who carried out the assessment.
-#: includes/Statement.php:358
+#: includes/Statement.php:450
 #, php-format
-msgid "The assessment was carried out by %s, with an automatic check (axe-core) of the main pages and manual checks."
+msgid "The assessment was carried out by %s."
 msgstr ""
 
 #. translators: %s: organisation.
-#: includes/Statement.php:361
+#: includes/Statement.php:453
 #, php-format
-msgid "The assessment was carried out by %s itself (self-assessment), with an automatic check (axe-core) of the main pages and manual checks."
+msgid "The assessment was carried out by %s itself (self-assessment)."
 msgstr ""
 
-#: includes/Statement.php:365
-msgid "Manual checks carried out:"
+#. translators: 1: number of pages, 2: date.
+#: includes/Statement.php:459
+#, php-format
+msgid "An automatic check (axe-core) covered %1$d page on %2$s."
+msgid_plural "An automatic check (axe-core) covered %1$d pages on %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Statement.php:467
+msgid "The following manual checks were carried out:"
 msgstr ""
 
-#: includes/Statement.php:376
+#: includes/Statement.php:478
 msgid "Feedback and contact details"
 msgstr ""
 
 #. translators: %s: e-mail address (a link).
-#: includes/Statement.php:380
+#: includes/Statement.php:482
 #, php-format
 msgid "To report content that is not accessible, or to ask for information or content in an accessible format, write to %s."
 msgstr ""
 
 #. translators: %s: phone number.
-#: includes/Statement.php:383
+#: includes/Statement.php:485
 #, php-format
 msgid "Phone: %s."
 msgstr ""
 
-#: includes/Statement.php:385
+#: includes/Statement.php:487
 msgid "We reply within 30 days."
 msgstr ""
 
-#: includes/Statement.php:387
+#: includes/Statement.php:489
 msgid "[Add the e-mail address for reports in the statement data.]"
 msgstr ""
 
-#: includes/Statement.php:396
+#: includes/Statement.php:498
 msgid "The site offers an accessibility panel, opened from the button on the page, to adapt reading: text size and spacing, readable fonts, contrast, underlined links, cursor and animations. The choices stay in the visitor's browser."
 msgstr ""
