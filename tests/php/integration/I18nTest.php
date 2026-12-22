@@ -13,6 +13,8 @@ class I18nTest extends \WP_UnitTestCase {
 			return $fn();
 		} finally {
 			unload_textdomain( 'rm-accessibility-toolkit' );
+			// Let WordPress load the plugin's translations again on demand, as on a real site.
+			unset( $GLOBALS['l10n_unloaded']['rm-accessibility-toolkit'] );
 		}
 	}
 

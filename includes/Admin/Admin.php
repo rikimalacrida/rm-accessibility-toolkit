@@ -28,6 +28,7 @@ final class Admin {
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
 		add_action( 'admin_post_rm_a11y_export_settings', array( self::class, 'handle_export' ) );
 		add_action( 'admin_post_rm_a11y_import_settings', array( self::class, 'handle_import' ) );
+		add_action( 'admin_post_rm_a11y_save_statement', array( StatementPage::class, 'handle_save' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( RM_A11Y_FILE ), array( self::class, 'action_links' ) );
 	}
 
@@ -36,6 +37,8 @@ final class Admin {
 	 */
 	public static function menu(): void {
 		add_menu_page( __( 'Accessibility Toolkit', 'rm-accessibility-toolkit' ), __( 'Accessibility Toolkit', 'rm-accessibility-toolkit' ), self::CAP, 'rm-a11y', array( SettingsPage::class, 'render' ), 'dashicons-universal-access-alt', 82 );
+		add_submenu_page( 'rm-a11y', __( 'Accessibility Toolkit', 'rm-accessibility-toolkit' ), __( 'Settings', 'rm-accessibility-toolkit' ), self::CAP, 'rm-a11y', array( SettingsPage::class, 'render' ) );
+		add_submenu_page( 'rm-a11y', __( 'Accessibility statement', 'rm-accessibility-toolkit' ), __( 'Statement', 'rm-accessibility-toolkit' ), self::CAP, StatementPage::SLUG, array( StatementPage::class, 'render' ) );
 	}
 
 	/**
@@ -123,6 +126,12 @@ final class Admin {
 	 * @param string $hook Screen hook.
 	 */
 	public static function assets( string $hook ): void {
+		if ( str_ends_with( $hook, '_page_' . StatementPage::SLUG ) ) {
+			wp_enqueue_style( 'rm-a11y-admin', RM_A11Y_URL . 'assets/admin/admin.css', array(), RM_A11Y_VERSION );
+			wp_enqueue_script( 'rm-a11y-audit', RM_A11Y_URL . 'assets/admin/audit.js', array(), RM_A11Y_VERSION, true );
+			wp_add_inline_script( 'rm-a11y-audit', 'window.rmA11yAudit = ' . wp_json_encode( StatementPage::script_data() ) . ';', 'before' );
+			return;
+		}
 		if ( 'toplevel_page_rm-a11y' !== $hook ) {
 			return;
 		}

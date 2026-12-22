@@ -36,6 +36,7 @@ final class Plugin {
 	 */
 	public function boot(): void {
 		add_action( 'init', array( $this, 'load_textdomain' ), 1 );
+		add_action( 'rest_api_init', array( Statement::class, 'register_rest' ) );
 		Frontend::boot();
 		Shortcodes::boot();
 		Multilingual::boot();

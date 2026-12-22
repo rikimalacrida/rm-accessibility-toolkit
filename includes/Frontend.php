@@ -217,9 +217,10 @@ final class Frontend {
 			}
 			$html .= '</div>';
 		}
-		$html .= '</div><footer class="rm-a11y-foot"><button type="button" class="rm-a11y-reset" data-rm-action="reset">' . $icons['reset'] . '<span>' . esc_html( $t['reset'] ) . '</span></button>';
-		if ( '' !== $s['statement_url'] ) {
-			$html .= '<a class="rm-a11y-statement" href="' . esc_url( $s['statement_url'] ) . '">' . esc_html( $t['statement'] ) . '</a>';
+		$html     .= '</div><footer class="rm-a11y-foot"><button type="button" class="rm-a11y-reset" data-rm-action="reset">' . $icons['reset'] . '<span>' . esc_html( $t['reset'] ) . '</span></button>';
+		$statement = Statement::link_url();
+		if ( '' !== $statement ) {
+			$html .= '<a class="rm-a11y-statement" href="' . esc_url( $statement ) . '">' . esc_html( $t['statement'] ) . '</a>';
 		}
 		$html .= '</footer><div class="rm-a11y-sr" aria-live="polite"></div></section>';
 		$html .= '<div class="rm-a11y-guide" aria-hidden="true" hidden></div></div>';

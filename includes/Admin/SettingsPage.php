@@ -171,7 +171,12 @@ final class SettingsPage {
 		self::row(
 			__( 'Accessibility statement', 'rm-accessibility-toolkit' ),
 			static function () {
-				Fields::text( 'statement_url', __( 'Full address of the page (https://…). Leave empty to hide the link.', 'rm-accessibility-toolkit' ) );
+				Fields::text( 'statement_url', __( 'Full address of the page (https://…), if the statement is elsewhere. Leave empty to link the page created in Statement once it is published.', 'rm-accessibility-toolkit' ) );
+				printf(
+					'<p><a href="%1$s">%2$s</a></p>',
+					esc_url( admin_url( 'admin.php?page=' . StatementPage::SLUG ) ),
+					esc_html__( 'Check the site and create the statement page', 'rm-accessibility-toolkit' )
+				);
 			},
 			Fields::id( 'statement_url' )
 		);

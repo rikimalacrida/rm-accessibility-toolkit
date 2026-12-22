@@ -34,6 +34,7 @@ final class Settings {
 			),
 			'remember'                 => true,
 			'statement_url'            => '',
+			'statement_page_id'        => 0,
 			'fixes'                    => array(
 				'skip_link'         => true,
 				'skip_target'       => self::SKIP_TARGET,
@@ -158,6 +159,9 @@ final class Settings {
 			if ( array_key_exists( $flag, $input ) ) {
 				$out[ $flag ] = self::bool( $input[ $flag ] );
 			}
+		}
+		if ( isset( $input['statement_page_id'] ) ) {
+			$out['statement_page_id'] = absint( $input['statement_page_id'] );
 		}
 		if ( isset( $input['statement_url'] ) ) {
 			$out['statement_url'] = esc_url_raw( trim( (string) $input['statement_url'] ), array( 'http', 'https' ) );
