@@ -71,4 +71,11 @@ class SettingsTest extends \WP_UnitTestCase {
 		$this->assertSame( '#000000', $out['design']['text'] );
 		$this->assertSame( 24, $out['design']['radius'] );
 	}
+
+	public function test_new_window_notice_keeps_its_leading_space(): void {
+		$out = Settings::sanitize( array( 'texts' => array( 'new_window' => '(nuova finestra)<b>' ) ), Settings::defaults() );
+		$this->assertSame( ' (nuova finestra)', $out['texts']['new_window'], 'appended to the link text, so it starts with a space' );
+		$out = Settings::sanitize( array( 'texts' => array( 'new_window' => '  ' ) ), Settings::defaults() );
+		$this->assertSame( '', $out['texts']['new_window'] );
+	}
 }

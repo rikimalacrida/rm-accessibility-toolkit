@@ -38,6 +38,7 @@ final class Plugin {
 		add_action( 'init', array( $this, 'load_textdomain' ), 1 );
 		Frontend::boot();
 		Shortcodes::boot();
+		Multilingual::boot();
 		Elementor\Integration::boot();
 		Updater::boot();
 		if ( is_admin() ) {

@@ -194,7 +194,7 @@ final class Settings {
 			foreach ( array_keys( self::default_texts() ) as $key ) {
 				if ( isset( $input['texts'][ $key ] ) && is_scalar( $input['texts'][ $key ] ) ) {
 					$value                = (string) $input['texts'][ $key ];
-					$out['texts'][ $key ] = 'new_window' === $key ? wp_strip_all_tags( $value ) : sanitize_text_field( $value );
+					$out['texts'][ $key ] = 'new_window' === $key ? self::notice( $value ) : sanitize_text_field( $value );
 				}
 			}
 		}
@@ -204,6 +204,16 @@ final class Settings {
 			unset( $out['texts'] );
 		}
 		return $out;
+	}
+
+	/**
+	 * New-window notice: plain text appended to link text, so it keeps one leading space.
+	 *
+	 * @param string $value Raw value.
+	 */
+	private static function notice( string $value ): string {
+		$value = trim( wp_strip_all_tags( $value ) );
+		return '' === $value ? '' : ' ' . $value;
 	}
 
 	/**

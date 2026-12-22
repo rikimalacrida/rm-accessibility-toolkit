@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wpml-config>
+	<admin-texts>
+		<key name="rm_a11y_settings">
+			<key name="texts">
+				<key name="title" />
+				<key name="reset" />
+				<key name="statement" />
+				<key name="launcher_label" />
+				<key name="skip_link" />
+				<key name="new_window" />
+			</key>
+		</key>
+	</admin-texts>
+</wpml-config>
