@@ -103,6 +103,18 @@ html.rm-cc-open.rm-cc-at-right .rm-a11y--bottom-right .rm-a11y-panel {
 	max-height: calc(100vh - var(--rm-a11y-offset) - var(--rm-a11y-launcher) - 28px - var(--rm-cc-banner-h, 0px));
 }
 
+/* Above the Cookie Consent floating button in the same corner (it sets rm-cc-launcher-left/right and --rm-cc-launcher-space on <html>; the button is hidden while its banner is open). */
+html.rm-cc-launcher-left:not(.rm-cc-open) .rm-a11y--bottom-left .rm-a11y-launcher,
+html.rm-cc-launcher-right:not(.rm-cc-open) .rm-a11y--bottom-right .rm-a11y-launcher {
+	bottom: calc(var(--rm-a11y-offset) + var(--rm-cc-launcher-space, 60px));
+}
+
+html.rm-cc-launcher-left:not(.rm-cc-open) .rm-a11y--bottom-left .rm-a11y-panel,
+html.rm-cc-launcher-right:not(.rm-cc-open) .rm-a11y--bottom-right .rm-a11y-panel {
+	bottom: calc(var(--rm-a11y-offset) + var(--rm-a11y-launcher) + 12px + var(--rm-cc-launcher-space, 60px));
+	max-height: calc(100vh - var(--rm-a11y-offset) - var(--rm-a11y-launcher) - 28px - var(--rm-cc-launcher-space, 60px));
+}
+
 .rm-a11y-panel {
 	position: fixed;
 	z-index: calc(var(--rm-a11y-z) + 1);

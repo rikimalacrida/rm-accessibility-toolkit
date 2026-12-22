@@ -4,7 +4,7 @@ Tags: accessibilità, accessibility, elementor, wcag
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 
 Pannello di accessibilità per i visitatori e correzioni automatiche dei problemi più comuni, compatibile con Elementor.
@@ -33,6 +33,9 @@ Le scelte salvate dai visitatori nel loro browser (`localStorage`) non si posson
 Il controllo automatico usa axe-core 4.14.1 di Deque Systems (licenza MPL-2.0, codice sorgente: https://github.com/dequelabs/axe-core), incluso senza modifiche in `assets/axe-core` con la sua licenza (`LICENSE`) e le licenze dei componenti di terze parti che contiene (`LICENSE-3RD-PARTY.txt`).
 
 == Changelog ==
+
+= 0.2.1 =
+* Con Cookie Consent 0.2.2 o successivo: se il pulsante cookie sta nello stesso angolo, il pulsante accessibilità e il pannello si mettono sopra invece di sovrapporsi.
 
 = 0.2.0 =
 * Nuovo: schermata Dichiarazione, con controllo automatico delle pagine (axe-core), verifiche manuali, dati della dichiarazione e creazione della pagina in bozza sul modello AgID, nella lingua del sito.

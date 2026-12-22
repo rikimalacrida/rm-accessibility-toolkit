@@ -204,6 +204,28 @@ test('works alongside rm-cookie-consent', async () => {
     l = await p.page.locator('.rm-a11y-launcher').boundingBox();
     assert.strictEqual(Math.round(800 - (l.y + l.height)), 16, 'button back in its corner once the banner closes');
     await p.context.close();
+    // Cookie floating button in the same corner: after the choice the two buttons are stacked.
+    php("update_option( 'rm_cc_settings', array( 'floating_icon' => true ) );");
+    p = await open();
+    const box = p.page.locator('#rm-cc [data-rm-view="info"]:not([hidden]), #rm-cc [data-rm-view="banner"]:not([hidden])');
+    await box.waitFor();
+    await box.locator('[data-rm-action="ok"], [data-rm-action="accept"]').first().click();
+    await p.page.locator('#rm-cc .rm-cc-launcher').waitFor({ state: 'visible' });
+    await p.page.waitForTimeout(300);
+    const ccl = await p.page.locator('#rm-cc .rm-cc-launcher').boundingBox();
+    l = await p.page.locator('.rm-a11y-launcher').boundingBox();
+    assert.ok(!overlap(ccl, l), 'buttons do not overlap: ' + JSON.stringify({ ccl, l }));
+    assert.ok(l.y + l.height <= ccl.y, 'accessibility button above the cookie button');
+    await p.page.locator('.rm-a11y-launcher').click();
+    const over = await p.page.locator('#rm-a11y-panel').boundingBox();
+    assert.ok(!overlap(over, ccl) && over.y >= 0, 'panel clear of the cookie button and inside the viewport');
+    await p.page.keyboard.press('Escape');
+    // Next page view, choice already stored: still stacked.
+    await p.page.reload();
+    await p.page.locator('#rm-cc .rm-cc-launcher').waitFor({ state: 'visible' });
+    l = await p.page.locator('.rm-a11y-launcher').boundingBox();
+    assert.ok(l.y + l.height <= ccl.y, 'still above after a reload');
+    await p.context.close();
     // Cookie bar: the button moves above the bar.
     php("update_option( 'rm_cc_settings', array( 'layout' => 'bar' ) );");
     p = await open();
