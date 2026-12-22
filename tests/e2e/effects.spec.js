@@ -13,7 +13,7 @@ test.before(async () => {
   browser = await chromium.launch();
   pagesOn();
   setSettings({});
-  cookieWasActive = /active/.test(wp(['plugin', 'status', 'rm-cookie-consent']).split('\n').find((l) => /Status/.test(l)) || '');
+  cookieWasActive = /Status: Active/.test(wp(['plugin', 'status', 'rm-cookie-consent']));
   if (cookieWasActive) wp(['plugin', 'deactivate', 'rm-cookie-consent']);
 });
 
@@ -94,7 +94,7 @@ test('sticky header stays fixed with invert and grayscale', async () => {
   assert.strictEqual(Math.round(header.y), 0, 'sticky header at the top');
   assert.strictEqual(Math.round(fixed.y), 120, 'fixed element in place');
   const launcher = await page.locator('.rm-a11y-launcher').boundingBox();
-  assert.ok(launcher.y > 600, 'launcher still at the bottom of the viewport');
+  assert.ok(launcher.y > 600, 'launcher still at the bottom of the viewport ' + JSON.stringify(launcher));
   await context.close();
 });
 

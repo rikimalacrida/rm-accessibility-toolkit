@@ -91,10 +91,16 @@
 .rm-a11y--middle-left .rm-a11y-launcher { left: var(--rm-a11y-offset); top: 50%; margin-top: calc(var(--rm-a11y-launcher) / -2); }
 .rm-a11y--middle-right .rm-a11y-launcher { right: var(--rm-a11y-offset); top: 50%; margin-top: calc(var(--rm-a11y-launcher) / -2); }
 
-/* Above the cookie banner while it is open (the cookie plugin sets rm-cc-open and --rm-cc-banner-h). */
-html.rm-cc-open .rm-a11y--bottom-left .rm-a11y-launcher,
-html.rm-cc-open .rm-a11y--bottom-right .rm-a11y-launcher {
+/* Above the Cookie Consent banner while it covers the same corner (it sets rm-cc-open, rm-cc-at-left/right and --rm-cc-banner-h on <html>). */
+html.rm-cc-open.rm-cc-at-left .rm-a11y--bottom-left .rm-a11y-launcher,
+html.rm-cc-open.rm-cc-at-right .rm-a11y--bottom-right .rm-a11y-launcher {
 	bottom: calc(var(--rm-a11y-offset) + var(--rm-cc-banner-h, 0px));
+}
+
+html.rm-cc-open.rm-cc-at-left .rm-a11y--bottom-left .rm-a11y-panel,
+html.rm-cc-open.rm-cc-at-right .rm-a11y--bottom-right .rm-a11y-panel {
+	bottom: calc(var(--rm-a11y-offset) + var(--rm-a11y-launcher) + 12px + var(--rm-cc-banner-h, 0px));
+	max-height: calc(100vh - var(--rm-a11y-offset) - var(--rm-a11y-launcher) - 28px - var(--rm-cc-banner-h, 0px));
 }
 
 .rm-a11y-panel {
