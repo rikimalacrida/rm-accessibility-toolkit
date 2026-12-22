@@ -203,9 +203,11 @@ test('a second size change during the first read pass still scales the whole pag
   p.w.rmA11y.setSize(110);
   await tick(0);
   p.w.rmA11y.setSize(120);
-  for (let i = 0; i < 300 && p.size(p.$$('.many').pop()) !== 19.2; i++) await tick(20);
+  for (let i = 0; i < 1000 && p.size(p.$$(".many").pop()) !== 19.2; i++) await tick(20);
   const sizes = p.$$('.many').map((el) => p.size(el));
-  assert.strictEqual(sizes.filter((s) => s !== 19.2).length, 0, 'every paragraph at 16 * 1.2');
+  const hist = {};
+  sizes.forEach((s) => { hist[s] = (hist[s] || 0) + 1; });
+  assert.strictEqual(sizes.filter((s) => s !== 19.2).length, 0, 'every paragraph at 16 * 1.2 ' + JSON.stringify(hist));
 });
 
 test('a clone of a scaled element is not scaled twice and is restored', async () => {

@@ -73,7 +73,7 @@ class FrontendTest extends \WP_UnitTestCase {
 
 	public function test_config_contains_lang_and_labels(): void {
 		$head = $this->head();
-		$this->assertStringContainsString( '<script id="rm-a11y-config">window.rmA11yConfig = ', $head );
+		$this->assertStringContainsString( '<script id="rm-a11y-config" data-no-optimize="1" data-no-defer="1" data-cfasync="false" nowprocket>window.rmA11yConfig = ', $head );
 		preg_match( '~window\.rmA11yConfig = (\{.*?\});</script>~s', $head, $m );
 		$cfg = json_decode( $m[1], true );
 		$this->assertSame( Settings::TOOLS, $cfg['tools'] );
@@ -91,7 +91,7 @@ class FrontendTest extends \WP_UnitTestCase {
 
 	public function test_early_restore_snippet_printed(): void {
 		$head = $this->head();
-		$this->assertStringContainsString( '<script id="rm-a11y-restore">', $head );
+		$this->assertStringContainsString( '<script id="rm-a11y-restore" data-no-optimize="1" data-no-defer="1" data-cfasync="false" nowprocket>', $head );
 		$this->assertLessThan( strpos( $head, 'rm-a11y-restore' ), strpos( $head, 'rm-a11y-config' ), 'after the config' );
 		$this->assertStringContainsString( "localStorage.getItem('rm_a11y')", $head );
 	}
@@ -119,5 +119,14 @@ class FrontendTest extends \WP_UnitTestCase {
 		$this->assertTrue( $design['globals'] );
 		$this->assertSame( '#1F4E79', $design['primary'] );
 		$this->assertSame( '#FFFFFF', $design['on_primary'] );
+	}
+
+	public function test_own_scripts_excluded_from_optimizers(): void {
+		$head = get_echo( 'wp_head' );
+		$this->assertMatchesRegularExpression( '~<script(?=[^>]*id="rm-a11y-config")(?=[^>]*data-no-optimize="1")(?=[^>]*data-cfasync="false")~', $head );
+		$this->assertMatchesRegularExpression( '~<script(?=[^>]*id="rm-a11y-restore")(?=[^>]*data-no-optimize="1")(?=[^>]*nowprocket)~', $head );
+		$this->assertContains( 'rm-accessibility-toolkit', apply_filters( 'rocket_delay_js_exclusions', array() ) );
+		$this->assertContains( 'rmA11yConfig', apply_filters( 'rocket_delay_js_exclusions', array() ) );
+		$this->assertContains( 'rm-accessibility-toolkit', apply_filters( 'litespeed_optm_js_defer_exc', array() ) );
 	}
 }

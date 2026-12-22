@@ -21,6 +21,38 @@ final class Frontend {
 		add_action( 'wp_head', array( self::class, 'print_head' ), 2 );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue' ) );
 		add_action( 'wp_footer', array( self::class, 'print_markup' ), 5 );
+		add_filter( 'script_loader_tag', array( self::class, 'script_tag' ), 10, 2 );
+		foreach ( array( 'rocket_delay_js_exclusions', 'rocket_exclude_defer_js', 'rocket_exclude_js', 'rocket_exclude_inline_js', 'litespeed_optm_js_defer_exc', 'litespeed_optimize_js_excludes' ) as $filter ) {
+			add_filter( $filter, array( self::class, 'optimizer_exclusions' ) );
+		}
+	}
+
+	/**
+	 * Attributes that tell optimizers (WP Rocket, LiteSpeed, Autoptimize, Cloudflare Rocket
+	 * Loader) to leave a script alone: saved choices (contrast, fonts) must apply at once.
+	 */
+	const NO_OPTIMIZE = ' data-no-optimize="1" data-no-defer="1" data-cfasync="false" nowprocket';
+
+	/**
+	 * Keep our scripts out of optimizers that delay, defer or combine scripts.
+	 *
+	 * @param mixed $patterns Patterns.
+	 */
+	public static function optimizer_exclusions( $patterns ): array {
+		return array_merge( is_array( $patterns ) ? $patterns : array(), array( 'rm-accessibility-toolkit', 'rmA11yConfig', 'rm-a11y-' ) );
+	}
+
+	/**
+	 * Mark our script tags for optimizers.
+	 *
+	 * @param string $tag    Tag.
+	 * @param string $handle Handle.
+	 */
+	public static function script_tag( $tag, $handle ) {
+		if ( ! in_array( $handle, array( 'rm-a11y', 'rm-a11y-fixes' ), true ) || ! is_string( $tag ) ) {
+			return $tag;
+		}
+		return str_replace( '<script ', '<script' . self::NO_OPTIMIZE . ' ', $tag );
 	}
 
 	/**
@@ -68,9 +100,9 @@ final class Frontend {
 		if ( ! Context::is_public_page() ) {
 			return;
 		}
-		echo '<script id="rm-a11y-config">window.rmA11yConfig = ' . wp_json_encode( self::config(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . ';</script>' . "\n";
+		echo '<script id="rm-a11y-config"' . self::NO_OPTIMIZE . '>window.rmA11yConfig = ' . wp_json_encode( self::config(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . ';</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- constant attributes and JSON with JSON_HEX_TAG.
 		$restore = (string) file_get_contents( RM_A11Y_DIR . 'assets/js/restore.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
-		echo '<script id="rm-a11y-restore">' . $restore . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static plugin file.
+		echo '<script id="rm-a11y-restore"' . self::NO_OPTIMIZE . '>' . $restore . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static plugin file.
 		echo '<style id="rm-a11y-tokens">' . self::tokens_css() . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- values sanitized on save.
 	}
 
