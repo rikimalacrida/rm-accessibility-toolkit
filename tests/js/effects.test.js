@@ -195,3 +195,89 @@ test('reading guide follows the pointer and hides when off', async () => {
   p.w.rmA11y.toggle('reading_guide', false);
   assert.strictEqual(guide.hidden, true);
 });
+
+test('a second size change during the first read pass still scales the whole page', async () => {
+  let body = '';
+  for (let i = 0; i < 3000; i++) body += '<p class="many" data-fs="16">t' + i + '</p>';
+  const p = page({ body });
+  p.w.rmA11y.setSize(110);
+  await tick(0);
+  p.w.rmA11y.setSize(120);
+  for (let i = 0; i < 300 && p.size(p.$$('.many').pop()) !== 19.2; i++) await tick(20);
+  const sizes = p.$$('.many').map((el) => p.size(el));
+  assert.strictEqual(sizes.filter((s) => s !== 19.2).length, 0, 'every paragraph at 16 * 1.2');
+});
+
+test('a clone of a scaled element is not scaled twice and is restored', async () => {
+  const p = page({ body: '<div id="slider"><div id="s1" data-fs="20">Slide</div></div>' });
+  p.w.rmA11y.setSize(150);
+  await settle(p);
+  assert.strictEqual(p.fs('s1'), 30);
+  const clone = p.d.getElementById('s1').cloneNode(true);
+  clone.id = 's2';
+  p.d.getElementById('slider').appendChild(clone);
+  await tick(260);
+  await settle(p);
+  assert.strictEqual(p.fs('s2'), 30, 'clone at 20 * 1.5, not 30 * 1.5');
+  p.w.rmA11y.setSize(100);
+  await settle(p);
+  assert.strictEqual(p.fs('s2'), 20);
+  assert.strictEqual(clone.hasAttribute('style'), false, 'no leftover inline style');
+  assert.strictEqual(p.fs('s1'), 20);
+});
+
+test('sizes are read again when the viewport width changes', async () => {
+  const p = page();
+  p.w.rmA11y.setSize(130);
+  await settle(p);
+  assert.strictEqual(p.fs('h1'), 41.6);
+  // A breakpoint change: the theme's own size for the heading becomes 28px.
+  p.d.getElementById('h1').setAttribute('data-fs', '28');
+  Object.defineProperty(p.w, 'innerWidth', { configurable: true, value: 390 });
+  p.w.dispatchEvent(new p.w.Event('resize'));
+  await tick(400);
+  await settle(p);
+  assert.strictEqual(p.fs('h1'), 36.4, '28 * 1.3');
+  p.w.rmA11y.setSize(100);
+  await settle(p);
+  assert.strictEqual(p.fs('h1'), 28);
+});
+
+test('saved stop animations also stops videos that start after load', () => {
+  const p = page({ storage: { v: 1, on: { stop_animations: true }, size: 100 }, body: '<video id="bg" autoplay muted loop></video><video id="user" controls></video>' });
+  const bg = p.d.getElementById('bg');
+  const user = p.d.getElementById('user');
+  let bgPaused = 0;
+  let userPaused = 0;
+  bg.pause = () => { bgPaused++; };
+  user.pause = () => { userPaused++; };
+  bg.dispatchEvent(new p.w.Event('play'));
+  assert.strictEqual(bgPaused, 1, 'autoplaying background video paused when it starts');
+  user.dispatchEvent(new p.w.Event('play'));
+  assert.strictEqual(userPaused, 0, 'a video the visitor starts with its controls keeps playing');
+  p.w.rmA11y.toggle('stop_animations', false);
+  bg.dispatchEvent(new p.w.Event('play'));
+  assert.strictEqual(bgPaused, 1, 'listener removed when the tool is off');
+});
+
+test('readable fonts reach Elementor icon list text and spare star ratings', () => {
+  const html = '<ul><li><span class="elementor-icon-list-icon"><i id="li-i" class="fas fa-check"></i></span><span id="li-text" class="elementor-icon-list-text">Voce</span></li></ul>' +
+    '<p id="box-desc" class="elementor-icon-box-description">Descrizione</p>' +
+    '<div class="elementor-star-rating"><i id="star" class="elementor-star-full">&#xE934;</i></div>' +
+    '<div class="star-rating"><span id="woo">Rated 4</span></div>' +
+    '<div class="rm-a11y-keep-font"><span id="kept">logo</span></div><span id="ic" class="icon icon-cart"></span>' +
+    '<style>.elementor-star-rating i,.star-rating span,#kept,#ic{font-family:IconFont}#li-i{font-family:FA}</style>';
+  for (const tool of ['readable_font', 'dyslexia_font']) {
+    const p = load({ body: html, head: '<style>' + CSS + '</style>' });
+    p.w.rmA11y.toggle(tool, true);
+    const ff = (id) => p.w.getComputedStyle(p.d.getElementById(id)).fontFamily;
+    const expected = tool === 'readable_font' ? /Atkinson Hyperlegible/ : /OpenDyslexic/;
+    assert.match(ff('li-text'), expected, tool + ' icon list text');
+    assert.match(ff('box-desc'), expected, tool + ' icon box description');
+    assert.strictEqual(ff('li-i'), 'FA');
+    assert.strictEqual(ff('star'), 'IconFont', tool + ' Elementor stars');
+    assert.strictEqual(ff('woo'), 'IconFont', tool + ' WooCommerce stars');
+    assert.strictEqual(ff('kept'), 'IconFont', tool + ' opt-out class');
+    assert.strictEqual(ff('ic'), 'IconFont', tool + ' theme icon class');
+  }
+});

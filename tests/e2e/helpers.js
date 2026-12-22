@@ -36,7 +36,13 @@ function pagesOff() {
 }
 
 async function newPage(browser, opts) {
-  const context = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 800 } }, opts || {}));
+  const o = Object.assign({}, opts || {});
+  const storage = o.storage;
+  delete o.storage;
+  const context = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 800 } }, o));
+  if (storage) {
+    await context.addInitScript((v) => { try { localStorage.setItem('rm_a11y', v); } catch (e) { /* ignore */ } }, JSON.stringify(storage));
+  }
   const page = await context.newPage();
   return { context, page };
 }

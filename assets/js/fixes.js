@@ -46,15 +46,31 @@
 		return '';
 	}
 
+	/**
+	 * A theme's own skip link, whatever its language: a skip-link class, or an internal link
+	 * to the main content among the first few links of the page.
+	 */
+	function hasSkipLink(target) {
+		if (d.querySelector('a.skip-link, a[class*="skip-to"], a[class*="skip_to"], a.screen-reader-shortcut')) { return true; }
+		var list = d.body.querySelectorAll(FOCUSABLE);
+		for (var i = 0, seen = 0; i < list.length && seen < 5; i++) {
+			if (ignored(list[i])) { continue; }
+			seen++;
+			var href = list[i].tagName === 'A' ? (list[i].getAttribute('href') || '') : '';
+			if (!/^#./.test(href)) { continue; }
+			if (/salta|skip|vai al|passa al/i.test(list[i].textContent)) { return true; }
+			var to = null;
+			try { to = d.getElementById(decodeURIComponent(href.slice(1))); } catch (e) { to = null; }
+			if (to && (to === target || to.contains(target) || target.contains(to))) { return true; }
+		}
+		return false;
+	}
+
 	function skipLink() {
 		var target = null;
 		try { target = d.querySelector(f.skip_target || 'main'); } catch (e) { target = null; }
 		if (!target || ignored(target)) { return; }
-		var first = null;
-		var list = d.body.querySelectorAll(FOCUSABLE);
-		for (var i = 0; i < list.length; i++) { if (!ignored(list[i])) { first = list[i]; break; } }
-		if (first && first.tagName === 'A' && /^#/.test(first.getAttribute('href') || '') && /salta|skip/i.test(first.textContent)) { return; }
-		if (d.querySelector('.rm-a11y-skip')) { return; }
+		if (d.querySelector('.rm-a11y-skip') || hasSkipLink(target)) { return; }
 		if (!target.id) { target.id = 'rm-a11y-main'; }
 		if (!target.matches(FOCUSABLE)) { target.setAttribute('tabindex', '-1'); }
 		var a = d.createElement('a');
@@ -98,7 +114,10 @@
 	function iframeTitles(root) {
 		all(root, 'iframe:not([title])').forEach(function (el) {
 			var host = '';
-			try { host = new w.URL(el.getAttribute('src') || '', w.location.href).host; } catch (e) { host = ''; }
+			// Embeds blocked by a consent plugin or waiting for lazy loading keep their address elsewhere.
+			var src = el.getAttribute('src') || el.getAttribute('data-rm-src') || el.getAttribute('data-src') || el.getAttribute('data-lazy-src') || '';
+			if (/^about:/i.test(src)) { src = el.getAttribute('data-rm-src') || el.getAttribute('data-src') || el.getAttribute('data-lazy-src') || ''; }
+			try { host = src ? new w.URL(src, w.location.href).host : ''; } catch (e) { host = ''; }
 			host = host || w.location.host;
 			el.setAttribute('title', (t.iframe_title || 'Embedded content from %s').replace('%s', host));
 		});

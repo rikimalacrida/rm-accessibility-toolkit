@@ -196,3 +196,16 @@ test('fixes run on added subtree', async () => {
   assert.strictEqual(p.$('#lf').getAttribute('title'), 'Contenuto incorporato da maps.example');
   assert.strictEqual(p.$('#li').getAttribute('aria-label'), 'Last name');
 });
+
+test('translated or later theme skip links are recognised', async () => {
+  const it = await page('<a class="skip-link screen-reader-text" href="#content">Vai al contenuto</a><main id="content">x</main>');
+  assert.strictEqual(it.$$('.rm-a11y-skip').length, 0, 'Hello Elementor in Italian');
+  const second = await page('<a href="/">Logo</a><a href="#main">Passa al contenuto</a><main id="main">x</main>');
+  assert.strictEqual(second.$$('.rm-a11y-skip').length, 0, 'an internal link to the main target among the first links');
+});
+
+test('blocked embeds are titled from their real address', async () => {
+  const p = await page('<iframe id="cc" data-rm-src="https://www.youtube.com/embed/abc" data-rm-category="marketing" hidden></iframe><iframe id="lazy" data-src="https://player.vimeo.com/video/1"></iframe>');
+  assert.strictEqual(p.$('#cc').getAttribute('title'), 'Contenuto incorporato da www.youtube.com');
+  assert.strictEqual(p.$('#lazy').getAttribute('title'), 'Contenuto incorporato da player.vimeo.com');
+});

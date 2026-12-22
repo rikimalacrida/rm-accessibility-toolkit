@@ -166,6 +166,12 @@
 	var observer = null;
 	var debounce = null;
 	var runId = 0;
+	var reading = false;
+	var lastWidth = w.innerWidth;
+	var resizeTimer = null;
+	// The original size also travels in an attribute, so copies made by scripts (carousel
+	// loops, tickers) are measured from it instead of from their already enlarged size.
+	var ATTR = 'data-rm-a11y-fs';
 	var SKIP = /^(SCRIPT|STYLE|NOSCRIPT|IFRAME|TEMPLATE|SVG|svg|CANVAS|VIDEO|AUDIO|OBJECT)$/;
 
 	function round2(n) { return Math.round(n * 100) / 100; }
@@ -194,13 +200,24 @@
 		} while (el);
 	}
 
+	function fromAttr(el) {
+		var v = el.getAttribute(ATTR);
+		if (!v) { return null; }
+		var p = v.split('|');
+		var px = parseFloat(p[0]);
+		return px > 0 ? { px: px, inline: p[1] || '', prio: p[2] || '', attr: p[3] === '1' } : null;
+	}
+
 	function readOriginal(el) {
-		orig.set(el, {
+		if (orig.has(el)) { return; }
+		var o = fromAttr(el) || {
 			px: parseFloat(w.getComputedStyle(el).fontSize) || 16,
 			inline: el.style.getPropertyValue('font-size'),
 			prio: el.style.getPropertyPriority('font-size'),
 			attr: el.hasAttribute('style')
-		});
+		};
+		orig.set(el, o);
+		el.setAttribute(ATTR, [o.px, o.inline, o.prio, o.attr ? '1' : '0'].join('|'));
 		done.push(el);
 	}
 
@@ -212,6 +229,7 @@
 	function restore(el) {
 		var o = orig.get(el);
 		if (!o) { return; }
+		el.removeAttribute(ATTR);
 		if (o.inline) { el.style.setProperty('font-size', o.inline, o.prio); }
 		else {
 			el.style.removeProperty('font-size');
@@ -245,6 +263,12 @@
 			var list = [];
 			collect(r, list);
 			if (!list.length) { return; }
+			if (list.every(function (el) { return el.hasAttribute(ATTR); })) {
+				// Copies of scaled elements: the attribute already holds their original size.
+				list.forEach(readOriginal);
+				list.forEach(write);
+				return;
+			}
 			// Read the new nodes' original sizes with the nearest scaled ancestor back at its original px.
 			var anc = nearestDone(r);
 			if (anc) { anc.style.setProperty('font-size', orig.get(anc).px + 'px', 'important'); }
@@ -273,29 +297,56 @@
 		w.clearTimeout(debounce);
 	}
 
+	function restoreAll() {
+		var list = done;
+		done = [];
+		list.forEach(restore);
+		orig = new WeakMap();
+	}
+
+	function readAndWrite() {
+		var fresh = [];
+		collect(d.body, fresh);
+		reading = true;
+		// Read every original first (no writes in between), then write with the latest scale.
+		chunked(fresh, readOriginal, function () { reading = false; chunked(fresh, write); });
+	}
+
 	function applyScale() {
 		var next = state.size / 100;
 		if (next === scale) { return; }
-		runId++;
 		if (next === 1) {
+			runId++;
+			reading = false;
 			scale = 1;
 			unobserve();
-			var list = done;
-			done = [];
-			list.forEach(restore);
-			orig = new WeakMap();
+			w.removeEventListener('resize', onResize);
+			restoreAll();
 			return;
 		}
 		scale = next;
+		observe();
+		w.addEventListener('resize', onResize);
+		if (reading) { return; } // The read pass in progress writes with this scale when it ends.
+		runId++;
 		if (done.length) {
 			chunked(done.slice(), write);
 		} else {
-			var fresh = [];
-			collect(d.body, fresh);
-			// Read every original first (no writes in between), then write.
-			chunked(fresh, readOriginal, function () { chunked(fresh, write); });
+			readAndWrite();
 		}
-		observe();
+	}
+
+	// Responsive and fluid sizes change with the viewport width: measure them again.
+	function onResize() {
+		w.clearTimeout(resizeTimer);
+		resizeTimer = w.setTimeout(function () {
+			if (scale === 1 || w.innerWidth === lastWidth) { return; }
+			lastWidth = w.innerWidth;
+			runId++;
+			reading = false;
+			restoreAll();
+			readAndWrite();
+		}, 300);
 	}
 
 	effects.text_size = { on: applyScale, off: applyScale };
@@ -344,29 +395,48 @@
 	// Stop animations: pause videos and freeze same-origin GIFs (CSS stops animations and transitions).
 	var pausedVideos = [];
 	var frozen = [];
+
+	function freeze(img) {
+		var src = img.currentSrc || img.src || '';
+		if (!/\.gif(\?|#|&|$)/i.test(src) || !img.complete || !img.naturalWidth) { return; }
+		try {
+			if (new w.URL(src, w.location.href).origin !== w.location.origin) { return; }
+			var cv = d.createElement('canvas');
+			cv.width = img.naturalWidth;
+			cv.height = img.naturalHeight;
+			var ctx = cv.getContext && cv.getContext('2d');
+			if (!ctx) { return; }
+			ctx.drawImage(img, 0, 0);
+			frozen.push({ img: img, src: img.getAttribute('src'), srcset: img.getAttribute('srcset') });
+			img.removeAttribute('srcset');
+			img.setAttribute('src', cv.toDataURL());
+		} catch (e) { /* cross-origin or unsupported: leave it */ }
+	}
+
+	// Videos that start later (autoplay, background videos) and GIFs that load later (lazy
+	// loading) while the tool is on. A video the visitor starts with its controls plays.
+	function onPlay(e) {
+		var v = e.target;
+		if (!v || v.tagName !== 'VIDEO' || (v.controls && !v.autoplay)) { return; }
+		try { v.pause(); if (pausedVideos.indexOf(v) < 0) { pausedVideos.push(v); } } catch (err) { /* ignore */ }
+	}
+
+	function onLoad(e) {
+		if (e.target && e.target.tagName === 'IMG' && !/^data:/.test(e.target.getAttribute('src') || '')) { freeze(e.target); }
+	}
+
 	effects.stop_animations = {
 		on: function () {
 			Array.prototype.forEach.call(d.querySelectorAll('video'), function (v) {
 				if (!v.paused) { try { v.pause(); pausedVideos.push(v); } catch (e) { /* ignore */ } }
 			});
-			Array.prototype.forEach.call(d.querySelectorAll('img'), function (img) {
-				var src = img.currentSrc || img.src || '';
-				if (!/\.gif(\?|#|$)/i.test(src) || !img.complete || !img.naturalWidth) { return; }
-				try {
-					if (new w.URL(src, w.location.href).origin !== w.location.origin) { return; }
-					var cv = d.createElement('canvas');
-					cv.width = img.naturalWidth;
-					cv.height = img.naturalHeight;
-					var ctx = cv.getContext && cv.getContext('2d');
-					if (!ctx) { return; }
-					ctx.drawImage(img, 0, 0);
-					frozen.push({ img: img, src: img.getAttribute('src'), srcset: img.getAttribute('srcset') });
-					img.removeAttribute('srcset');
-					img.setAttribute('src', cv.toDataURL());
-				} catch (e) { /* cross-origin or unsupported: leave it */ }
-			});
+			Array.prototype.forEach.call(d.querySelectorAll('img'), freeze);
+			d.addEventListener('play', onPlay, true);
+			d.addEventListener('load', onLoad, true);
 		},
 		off: function () {
+			d.removeEventListener('play', onPlay, true);
+			d.removeEventListener('load', onLoad, true);
 			pausedVideos.forEach(function (v) { try { var p = v.play(); if (p && p.catch) { p.catch(function () {}); } } catch (e) { /* ignore */ } });
 			pausedVideos = [];
 			frozen.forEach(function (f) {
@@ -376,6 +446,42 @@
 			frozen = [];
 		}
 	};
+
+	/* ---------- panel colours ---------- */
+
+	function rgb(value) {
+		var v = String(value || '').trim();
+		var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);
+		if (m) {
+			var hex = m[1].length === 3 ? m[1].replace(/(.)/g, '$1$1') : m[1];
+			return [0, 2, 4].map(function (i) { return parseInt(hex.substr(i, 2), 16); });
+		}
+		m = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(v);
+		return m ? [+m[1], +m[2], +m[3]] : null;
+	}
+
+	function luminance(c) {
+		var l = c.map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+		return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+	}
+
+	function ratio(a, b) {
+		var la = luminance(a), lb = luminance(b);
+		return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+	}
+
+	// With Elementor global colours the panel takes the site's colours, which nobody checked
+	// against the panel's text: fall back to the plugin colours below WCAG AA (4.5:1).
+	function checkColours() {
+		var ds = c.design;
+		if (!ds || !ds.globals || !w.getComputedStyle) { return; }
+		var cs = w.getComputedStyle(root);
+		var get = function (n) { return rgb(cs.getPropertyValue(n)); };
+		[['--rm-a11y-primary', '--rm-a11y-on-primary', 'primary'], ['--rm-a11y-text', '--rm-a11y-bg', 'text']].forEach(function (pair) {
+			var a = get(pair[0]), b = get(pair[1]);
+			if (a && b && ratio(a, b) < 4.5 && ds[pair[2]]) { root.style.setProperty(pair[0], ds[pair[2]]); }
+		});
+	}
 
 	function focusables() {
 		return Array.prototype.filter.call(
@@ -395,6 +501,7 @@
 		launcher = root.querySelector('.rm-a11y-launcher');
 		live = root.querySelector('.rm-a11y-sr');
 
+		checkColours();
 		Object.keys(state.on).forEach(function (t) { applyTool(t, true); });
 		applySize();
 

@@ -178,3 +178,18 @@ test('close button and click outside close the panel', () => {
   p.$('#opener').click();
   assert.strictEqual(p.$('#rm-a11y-panel').hidden, true);
 });
+
+test('Elementor global colours too pale for white text fall back to the plugin colours', () => {
+  const p = load({
+    config: { design: { globals: true, primary: '#1a56db', on_primary: '#ffffff', text: '#1f2937', background: '#ffffff' } },
+    head: '<style>#rm-a11y{--rm-a11y-primary:#6EC1E4;--rm-a11y-on-primary:#ffffff;--rm-a11y-bg:#ffffff;--rm-a11y-text:#7A7A7A}</style>',
+  });
+  const root = p.$('#rm-a11y');
+  assert.strictEqual(root.style.getPropertyValue('--rm-a11y-primary'), '#1a56db', 'default Elementor primary (2:1) replaced');
+  assert.strictEqual(root.style.getPropertyValue('--rm-a11y-text'), '#1f2937', 'default Elementor text (4.3:1) replaced');
+  const ok = load({
+    config: { design: { globals: true, primary: '#1a56db', on_primary: '#ffffff', text: '#1f2937', background: '#ffffff' } },
+    head: '<style>#rm-a11y{--rm-a11y-primary:#0b3d2e;--rm-a11y-on-primary:#ffffff;--rm-a11y-bg:#ffffff;--rm-a11y-text:#222222}</style>',
+  });
+  assert.strictEqual(ok.$('#rm-a11y').style.getPropertyValue('--rm-a11y-primary'), '', 'a dark enough kit colour is kept');
+});

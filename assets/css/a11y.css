@@ -347,11 +347,13 @@ html.rm-a11y-line_height body *:not(#rm-a11y):not(#rm-a11y *) {
 	line-height: 1.8 !important;
 }
 
-html.rm-a11y-readable_font body *:not(#rm-a11y):not(#rm-a11y *):not(i:empty):not([class*="icon"]):not([class*="fa-"]):not(.fa):not([class*="ph-"]):not([class*="dashicons"]):not([class*="material-symbols"]) {
+/* Icon fonts keep their font: icon classes, star ratings, and anything marked with the
+   rm-a11y-keep-font class (Elementor: Advanced > CSS Classes). */
+html.rm-a11y-readable_font body *:not(#rm-a11y):not(#rm-a11y *):not(i:empty):not(i[class*="icon"]):not([class^="icon-"]):not([class*=" icon-"]):not(.icon):not([class*="eicon"]):not(.elementor-icon):not([class*="fa-"]):not(.fa):not([class*="ph-"]):not([class*="dashicons"]):not([class*="material-symbols"]):not([class*="genericon"]):not(.elementor-star-rating):not(.elementor-star-rating *):not(.star-rating):not(.star-rating *):not(.rm-a11y-keep-font):not(.rm-a11y-keep-font *) {
 	font-family: "RM Atkinson Hyperlegible", Verdana, sans-serif !important;
 }
 
-html.rm-a11y-dyslexia_font body *:not(#rm-a11y):not(#rm-a11y *):not(i:empty):not([class*="icon"]):not([class*="fa-"]):not(.fa):not([class*="ph-"]):not([class*="dashicons"]):not([class*="material-symbols"]) {
+html.rm-a11y-dyslexia_font body *:not(#rm-a11y):not(#rm-a11y *):not(i:empty):not(i[class*="icon"]):not([class^="icon-"]):not([class*=" icon-"]):not(.icon):not([class*="eicon"]):not(.elementor-icon):not([class*="fa-"]):not(.fa):not([class*="ph-"]):not([class*="dashicons"]):not([class*="material-symbols"]):not([class*="genericon"]):not(.elementor-star-rating):not(.elementor-star-rating *):not(.star-rating):not(.star-rating *):not(.rm-a11y-keep-font):not(.rm-a11y-keep-font *) {
 	font-family: "RM OpenDyslexic", "Comic Sans MS", sans-serif !important;
 }
 
@@ -384,6 +386,12 @@ html.rm-a11y-contrast body *:not(#rm-a11y):not(#rm-a11y *):not(img):not(video):n
 	box-shadow: none !important;
 }
 
+/* Keyboard focus stays visible when the theme draws it with box-shadow. */
+html.rm-a11y-contrast body :focus-visible:not(#rm-a11y *) {
+	outline: 3px solid #ffe14d !important;
+	outline-offset: 2px !important;
+}
+
 html.rm-a11y-contrast body a:not(#rm-a11y *),
 html.rm-a11y-contrast body a:not(#rm-a11y *) * {
 	color: #ffe14d !important;
@@ -391,6 +399,17 @@ html.rm-a11y-contrast body a:not(#rm-a11y *) * {
 
 html.rm-a11y-contrast body svg:not(#rm-a11y *) {
 	color: #fff;
+}
+
+/* Icon-only controls: their icons take the contrast colours instead of a fixed fill that
+   may vanish on the black background (logos and role="img" graphics are left alone). */
+html.rm-a11y-contrast body :is(a, button, .elementor-icon, .elementor-social-icon, [role="button"]) svg:not([role="img"]):not(#rm-a11y *),
+html.rm-a11y-contrast body :is(a, button, .elementor-icon, .elementor-social-icon, [role="button"]) svg:not([role="img"]):not(#rm-a11y *) * {
+	fill: currentColor !important;
+}
+
+html.rm-a11y-contrast body :is(.elementor-icon, .elementor-social-icon):not(a) svg:not(#rm-a11y *) {
+	color: #fff !important;
 }
 
 /* ---------- navigation ---------- */

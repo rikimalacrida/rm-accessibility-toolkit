@@ -152,3 +152,40 @@ test('panel and launcher have no transitions under prefers-reduced-motion', asyn
   assert.notStrictEqual(await normal.page.locator('.rm-a11y-launcher').evaluate((el) => getComputedStyle(el).transitionDuration), '0s');
   await normal.context.close();
 });
+
+test('high contrast keeps icon-only SVGs visible and focus rings drawn with box-shadow', async () => {
+  const { context, page } = await open();
+  await page.evaluate(() => {
+    const host = document.createElement('div');
+    host.innerHTML = '<a href="#s" class="e2e-svg-link" aria-label="Cerca"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M0 0h20v20H0z" style="fill:#111111"></path></svg></a>' +
+      '<div class="elementor-icon e2e-svg-icon"><svg width="20" height="20" viewBox="0 0 20 20" style="fill:#222222"><path d="M0 0h20v20H0z"></path></svg></div>' +
+      '<button class="e2e-ring" style="outline:none">Invia</button><style>.e2e-ring:focus-visible{box-shadow:0 0 0 3px #f00}</style>';
+    document.querySelector('main, body').appendChild(host);
+  });
+  await page.evaluate(() => window.rmA11y.toggle('contrast', true));
+  const fill = (sel) => page.locator(sel).evaluate((el) => getComputedStyle(el).fill);
+  assert.strictEqual(await fill('.e2e-svg-link path'), 'rgb(255, 225, 77)', 'icon in a link follows the link colour');
+  assert.strictEqual(await fill('.e2e-svg-icon svg'), 'rgb(255, 255, 255)', 'Elementor icon follows the text colour');
+  await page.locator('.e2e-ring').focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  const ring = await page.locator('.e2e-ring').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { shadow: cs.boxShadow, outline: cs.outlineStyle + ' ' + cs.outlineWidth };
+  });
+  assert.ok(ring.shadow !== 'none' || !/^none|0px/.test(ring.outline), 'keyboard focus still visible ' + JSON.stringify(ring));
+  await context.close();
+});
+
+test('saved stop animations freezes GIFs that load after the page', async () => {
+  const { context, page } = await open({ storage: { v: 1, on: { stop_animations: true }, size: 100 } });
+  await page.evaluate(() => {
+    const img = document.createElement('img');
+    img.className = 'e2e-late-gif';
+    img.alt = 'Animazione';
+    img.src = '/?rm-e2e-asset=anim.gif&late=1';
+    document.body.appendChild(img);
+  });
+  await page.waitForFunction(() => /^data:image\/png/.test(document.querySelector('.e2e-late-gif').getAttribute('src')), null, { timeout: 5000 });
+  await context.close();
+});

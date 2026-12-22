@@ -7,6 +7,7 @@
 
 namespace RM\A11yToolkit\Admin;
 
+use RM\A11yToolkit\Contrast;
 use RM\A11yToolkit\Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -59,7 +60,32 @@ final class Admin {
 	 * @param mixed $input Raw input.
 	 */
 	public static function sanitize_option( $input ): array {
-		return Settings::sanitize( is_array( $input ) ? wp_unslash( $input ) : array(), Settings::all() );
+		$clean = Settings::sanitize( is_array( $input ) ? wp_unslash( $input ) : array(), Settings::all() );
+		self::warn_low_contrast( $clean['design'] );
+		return $clean;
+	}
+
+	/**
+	 * Warn when the panel colours fall below WCAG AA (4.5:1): the panel itself must stay accessible.
+	 *
+	 * @param array $design Design settings.
+	 */
+	private static function warn_low_contrast( array $design ): void {
+		$pairs = array(
+			array( $design['on_primary'], $design['primary'] ),
+			array( $design['text'], $design['background'] ),
+		);
+		foreach ( $pairs as $pair ) {
+			if ( Contrast::ratio( (string) $pair[0], (string) $pair[1] ) < 4.5 ) {
+				add_settings_error(
+					'rm_a11y',
+					'rm_a11y_contrast',
+					__( 'Some panel colours have a contrast below 4.5:1 (WCAG AA): the panel may be hard to read. Choose darker or lighter colours.', 'rm-accessibility-toolkit' ),
+					'warning'
+				);
+				return;
+			}
+		}
 	}
 
 	/**

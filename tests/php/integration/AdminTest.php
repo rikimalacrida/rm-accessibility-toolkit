@@ -113,4 +113,15 @@ class AdminTest extends \WP_UnitTestCase {
 		$this->expectException( \WPDieException::class );
 		Admin::handle_export();
 	}
+
+	public function test_low_contrast_colours_warned_on_save(): void {
+		global $wp_settings_errors;
+		$wp_settings_errors = array();
+		Admin::sanitize_option( array( 'design' => array( 'primary' => '#6EC1E4', 'on_primary' => '#FFFFFF', 'background' => '#FFFFFF', 'text' => '#1B2430' ) ) );
+		$codes = wp_list_pluck( get_settings_errors( 'rm_a11y' ), 'code' );
+		$this->assertContains( 'rm_a11y_contrast', $codes );
+		$wp_settings_errors = array();
+		Admin::sanitize_option( array( 'design' => array( 'primary' => '#1F4E79', 'on_primary' => '#FFFFFF', 'background' => '#FFFFFF', 'text' => '#1B2430' ) ) );
+		$this->assertNotContains( 'rm_a11y_contrast', wp_list_pluck( get_settings_errors( 'rm_a11y' ), 'code' ) );
+	}
 }

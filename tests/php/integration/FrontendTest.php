@@ -112,4 +112,12 @@ class FrontendTest extends \WP_UnitTestCase {
 		}
 		$this->assertTrue( wp_style_is( 'rm-a11y', 'enqueued' ) );
 	}
+
+	public function test_config_carries_plugin_colours_for_the_elementor_fallback(): void {
+		update_option( Settings::OPTION, Settings::sanitize( array( 'design' => array( 'use_elementor_globals' => true ) ), Settings::all() ) );
+		$design = Frontend::config()['design'];
+		$this->assertTrue( $design['globals'] );
+		$this->assertSame( '#1F4E79', $design['primary'] );
+		$this->assertSame( '#FFFFFF', $design['on_primary'] );
+	}
 }

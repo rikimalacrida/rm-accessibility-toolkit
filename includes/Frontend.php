@@ -50,6 +50,14 @@ final class Frontend {
 			'fixes'    => $s['fixes'],
 			'texts'    => $texts,
 			'fontsUrl' => RM_A11Y_URL . 'assets/fonts/',
+			// Plugin colours, for the fallback when Elementor global colours are too pale.
+			'design'   => array(
+				'globals'    => ! empty( $s['design']['use_elementor_globals'] ),
+				'primary'    => sanitize_hex_color( $s['design']['primary'] ),
+				'on_primary' => sanitize_hex_color( $s['design']['on_primary'] ),
+				'text'       => sanitize_hex_color( $s['design']['text'] ),
+				'background' => sanitize_hex_color( $s['design']['background'] ),
+			),
 		);
 	}
 

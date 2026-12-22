@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T10:06:01+00:00\n"
+"POT-Creation-Date: 2026-12-22T10:50:27+00:00\n"
 "Project-Id-Version: Accessibility Toolkit 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rm-accessibility-toolkit\n"
 "X-Domain: rm-accessibility-toolkit\n"
@@ -18,7 +18,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: rm-accessibility-toolkit.php:3
-#: includes/Admin/Admin.php:37
+#: includes/Admin/Admin.php:38
 #: includes/Admin/SettingsPage.php:53
 msgid "Accessibility Toolkit"
 msgstr "Accessibility Toolkit"
@@ -33,15 +33,19 @@ msgstr "Pannello di accessibilità per i visitatori (testo, colori, navigazione,
 msgid "RM"
 msgstr "RM"
 
-#: includes/Admin/Admin.php:71
+#: includes/Admin/Admin.php:83
+msgid "Some panel colours have a contrast below 4.5:1 (WCAG AA): the panel may be hard to read. Choose darker or lighter colours."
+msgstr "Alcuni colori del pannello hanno un contrasto inferiore a 4,5:1 (WCAG AA): il pannello potrebbe essere difficile da leggere. Scegli colori più scuri o più chiari."
+
+#: includes/Admin/Admin.php:97
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: includes/Admin/Admin.php:115
+#: includes/Admin/Admin.php:141
 msgid "You are not allowed to do this."
 msgstr "Non hai i permessi per questa operazione."
 
-#: includes/Admin/Admin.php:153
+#: includes/Admin/Admin.php:179
 msgid "This file is not an Accessibility Toolkit settings export."
 msgstr "Questo file non è un'esportazione delle impostazioni di Accessibility Toolkit."
 
@@ -416,16 +420,16 @@ msgid "Embedded content from %s"
 msgstr "Contenuto incorporato da %s"
 
 #. translators: %s: panel title.
-#: includes/Frontend.php:164
+#: includes/Frontend.php:172
 #, php-format
 msgid "Close %s"
 msgstr "Chiudi %s"
 
-#: includes/Frontend.php:168
+#: includes/Frontend.php:176
 msgid "Decrease text size"
 msgstr "Riduci la dimensione del testo"
 
-#: includes/Frontend.php:170
+#: includes/Frontend.php:178
 msgid "Increase text size"
 msgstr "Aumenta la dimensione del testo"
 
